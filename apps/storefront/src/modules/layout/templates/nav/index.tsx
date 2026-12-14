@@ -17,47 +17,29 @@ export default async function Nav() {
   ])
 
   return (
-    <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center">
-            <div className="h-full">
+    <div className="velora-nav-shell sticky top-0 inset-x-0 z-50">
+      <div className="velora-announcement">Everyday elegance, made personal. <span>Discover VELORA</span></div>
+      <header className="velora-header">
+        <nav className="velora-header__inner content-container" aria-label="Main navigation">
+          <div className="velora-header__left">
+            <div className="velora-mobile-menu">
               <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />
             </div>
-          </div>
-
-          <div className="flex items-center h-full">
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
-              data-testid="nav-store-link"
-            >
-              Medusa Store
-            </LocalizedClientLink>
-          </div>
-
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
-            <Search />
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
-              >
-                Account
-              </LocalizedClientLink>
+            <div className="velora-header__links">
+              <LocalizedClientLink href="/store">Shop All</LocalizedClientLink>
+              <LocalizedClientLink href="/store">Collections</LocalizedClientLink>
+              <LocalizedClientLink href="/#our-story">Our Story</LocalizedClientLink>
             </div>
-            <Suspense
-              fallback={
-                <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
-                  href="/cart"
-                  data-testid="nav-cart-link"
-                >
-                  Cart (0)
-                </LocalizedClientLink>
-              }
-            >
+          </div>
+          <LocalizedClientLink href="/" className="velora-wordmark" data-testid="nav-store-link" aria-label="VELORA home">
+            VELORA<span>FINE EVERYDAY JEWELRY</span>
+          </LocalizedClientLink>
+          <div className="velora-header__actions">
+            <Search />
+            <LocalizedClientLink href="/account" className="velora-account-link" data-testid="nav-account-link">
+              Account
+            </LocalizedClientLink>
+            <Suspense fallback={<LocalizedClientLink href="/cart" data-testid="nav-cart-link">Bag (0)</LocalizedClientLink>}>
               <CartButton />
             </Suspense>
           </div>
