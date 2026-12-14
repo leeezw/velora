@@ -226,3 +226,37 @@ body { background: var(--velora-paper); color: var(--velora-ink); }
   .velora-footer__intro { grid-column:1/-1; }
   .velora-footer__bottom { gap:12px; flex-direction:column; }
 }
+
+
+/* Product merchandising */
+.velora-product-rail { padding-top: 75px; padding-bottom: 95px; }
+.velora-product-rail .velora-section-heading h2 { margin-top: 14px; font: 400 clamp(35px, 4vw, 54px)/1.2 Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
+.velora-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 18px; }
+.velora-product { color: var(--velora-ink); }
+.velora-product__image { position: relative; overflow: hidden; background: #eee9e2; }
+.velora-product__thumbnail { border-radius: 0 !important; box-shadow: none !important; background: #eee9e2 !important; padding: 0 !important; transition: transform .4s ease !important; }
+.velora-product:hover .velora-product__thumbnail { transform: scale(1.035); }
+.velora-product__action { position: absolute; bottom: 12px; right: 12px; background: rgba(255,255,255,.93); color: #493526; padding: 10px 13px; font-size: 11px; letter-spacing: .04em; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.velora-product:hover .velora-product__action, .velora-product:focus-visible .velora-product__action { opacity: 1; transform: translateY(0); }
+.velora-product__details { padding-top: 15px; display: flex; flex-direction: column; gap: 5px; }
+.velora-product__name { font: 400 19px/1.4 Georgia, "Times New Roman", serif; }
+.velora-product__price { font-size: 13px; color: #746b63; }
+.velora-product__price .velora-price { font-size: 13px; color: #746b63; }
+.velora-product__price .velora-price--sale { color: #875d47; }
+.velora-store { padding-top: 62px; padding-bottom: 100px; }
+.velora-store__intro { max-width: 640px; margin-bottom: 54px; }
+.velora-store__intro h1 { margin: 18px 0; font: 400 clamp(44px, 5.5vw, 73px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
+.velora-store__intro p { font-size: 14px; line-height: 1.9; color: #817363; }
+@media (max-width: 1023px) {
+  .velora-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .velora-product-rail { padding-top: 50px; padding-bottom: 70px; }
+  .velora-product__action { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .velora-product-grid { gap: 30px 14px; }
+  .velora-product__name { font-size: 16px; }
+  .velora-product__action { font-size: 9px; padding: 7px 9px; }
+  .velora-product-rail { padding-top: 42px; padding-bottom: 50px; }
+  .velora-store { padding-top: 45px; }
+  .velora-store__intro { margin-bottom: 34px; }
+}
