@@ -1,4 +1,3 @@
-import { Text } from "@modules/common/components/ui"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -14,36 +13,33 @@ export default async function ProductPreview({
   isFeatured?: boolean
   region: HttpTypes.StoreRegion
 }) {
-  // const pricedProduct = await listProducts({
-  //   regionId: region.id,
-  //   queryParams: { id: [product.id!] },
-  // }).then(({ response }) => response.products[0])
-
-  // if (!pricedProduct) {
-  //   return null
-  // }
-
-  const { cheapestPrice } = getProductPrice({
-    product,
-  })
+  const { cheapestPrice } = getProductPrice({ product })
 
   return (
-    <LocalizedClientLink href={`/products/${product.handle}`} className="group">
+    <LocalizedClientLink
+      href={`/products/${product.handle}`}
+      className="velora-product group block"
+      data-testid="product-link"
+    >
       <div data-testid="product-wrapper">
-        <Thumbnail
-          thumbnail={product.thumbnail}
-          images={product.images}
-          alt={product.title}
-          size="full"
-          isFeatured={isFeatured}
-        />
-        <div className="flex txt-compact-medium mt-4 justify-between">
-          <Text className="text-ui-fg-subtle" data-testid="product-title">
+        <div className="velora-product__image">
+          <Thumbnail
+            thumbnail={product.thumbnail}
+            images={product.images}
+            alt={product.title}
+            size="full"
+            isFeatured={isFeatured}
+            className="velora-product__thumbnail"
+          />
+          <span className="velora-product__action" aria-hidden="true">Discover ↗</span>
+        </div>
+        <div className="velora-product__details">
+          <span className="velora-product__name" data-testid="product-title">
             {product.title}
-          </Text>
-          <div className="flex items-center gap-x-2">
+          </span>
+          <span className="velora-product__price">
             {cheapestPrice && <PreviewPrice price={cheapestPrice} />}
-          </div>
+          </span>
         </div>
       </div>
     </LocalizedClientLink>
