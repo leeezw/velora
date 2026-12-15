@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
@@ -10,28 +11,21 @@ import {
   getPricedVariants,
   toJsonLd,
 } from "@lib/util/product-structured-data"
+import { getStoreImageSource } from "@lib/util/store-image-source"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
 }
 
-export const dynamic = "force-static"
-export const revalidate = 60
+const getLiveProduct = cache(async (countryCode: string, handle: string) => {
+  const { response } = await listProducts({ countryCode, queryParams: { handle, limit: 1 }, live: true })
+  return response.products[0]
+})
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
-  const { handle } = params
-  const region = await getRegion(params.countryCode)
-
-  if (!region) {
-    notFound()
-  }
-
-  const product = await listProducts({
-    countryCode: params.countryCode,
-    queryParams: { handle },
-  }).then(({ response }) => response.products[0])
+  const product = await getLiveProduct(params.countryCode, params.handle)
 
   if (!product) {
     notFound()
@@ -59,7 +53,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       title: `${product.title} | ${STORE_NAME}`,
       description,
       url: productUrl,
-      images: product.thumbnail ? [product.thumbnail] : [],
+      images: product.thumbnail ? [new URL(getStoreImageSource(product.thumbnail), origin).href] : [],
     },
   }
 }
@@ -105,18 +99,12 @@ const ProductMetaTags = ({
 
 export default async function ProductPage(props: Props) {
   const params = await props.params
-  const region = await getRegion(params.countryCode)
+  const [region, pricedProduct] = await Promise.all([
+    getRegion(params.countryCode),
+    getLiveProduct(params.countryCode, params.handle),
+  ])
 
-  if (!region) {
-    notFound()
-  }
-
-  const pricedProduct = await listProducts({
-    countryCode: params.countryCode,
-    queryParams: { handle: params.handle },
-  }).then(({ response }) => response.products[0])
-
-  if (!pricedProduct) {
+  if (!region || !pricedProduct) {
     notFound()
   }
 

@@ -4,20 +4,21 @@ import type { SearchClient } from "instantsearch.js"
 import { Configure, InstantSearch } from "react-instantsearch"
 
 import { PRODUCT_INDEX_NAME, searchClient } from "@lib/search-client"
+import CatalogHeading, { type CatalogCategory } from "@modules/store/components/catalog-heading"
 import StoreHits from "@modules/store/components/store-hits"
-import StoreRefinements from "@modules/store/components/store-refinements"
+import StoreRefinements, { StoreSort } from "@modules/store/components/store-refinements"
 import StoreSearchBox from "@modules/store/components/store-search-box"
 
-const PRODUCT_LIMIT = 12
+const PRODUCT_LIMIT = 15
 
-const StoreTemplate = ({ currencyCode }: { currencyCode: string }) => {
+export default function StoreTemplate({ currencyCode, categories }: {
+  currencyCode: string
+  categories: CatalogCategory[]
+}) {
   return (
-    <div className="velora-store content-container" data-testid="category-container">
-      <div className="mb-8 text-2xl-semi">
-        <h1 data-testid="store-page-title">All products</h1>
-      </div>
-
-      <div className="flex flex-col small:flex-row small:items-start">
+    <div className="velora-commerce">
+      <div className="velora-container velora-catalog" data-testid="category-container">
+        <CatalogHeading title="All Jewelry" categories={categories} allActive />
         <InstantSearch
           indexName={PRODUCT_INDEX_NAME}
           searchClient={searchClient as unknown as SearchClient}
@@ -25,18 +26,14 @@ const StoreTemplate = ({ currencyCode }: { currencyCode: string }) => {
           future={{ preserveSharedStateOnUnmount: true }}
         >
           <Configure hitsPerPage={PRODUCT_LIMIT} />
-          <StoreRefinements currencyCode={currencyCode} />
-          <div className="w-full min-w-0">
+          <div className="velora-catalog-tools">
             <StoreSearchBox />
-            <StoreHits
-              hitsPerPage={PRODUCT_LIMIT}
-              currencyCode={currencyCode}
-            />
+            <StoreSort currencyCode={currencyCode} />
           </div>
+          <StoreRefinements currencyCode={currencyCode} />
+          <StoreHits hitsPerPage={PRODUCT_LIMIT} currencyCode={currencyCode} />
         </InstantSearch>
       </div>
     </div>
   )
 }
-
-export default StoreTemplate

@@ -13,11 +13,18 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [{ key: "Link", value: '</.well-known/ucp>; rel="ucp"' }],
+      },
+      {
+        source: "/:countryCode/:privatePage(cart|checkout|account|order|verify-account|privacy|terms|contact)/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
         source: "/:countryCode/products/:handle",
@@ -45,11 +52,10 @@ const nextConfig = {
       fullUrl: true,
     },
   },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
-    unoptimized: true,
+    localPatterns: [{ pathname: "/velora/**", search: "" }],
+    deviceSizes: [360, 480, 640, 768, 960, 1200, 1536, 1920],
+    imageSizes: [48, 96, 160, 240, 320],
     remotePatterns: [
       {
         protocol: "http",

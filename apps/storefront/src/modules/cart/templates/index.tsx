@@ -1,51 +1,30 @@
+import type { HttpTypes } from "@medusajs/types"
+import Link from "@modules/common/components/localized-client-link"
+import EmptyCartMessage from "../components/empty-cart-message"
 import ItemsTemplate from "./items"
 import Summary from "./summary"
-import EmptyCartMessage from "../components/empty-cart-message"
-import SignInPrompt from "../components/sign-in-prompt"
-import Divider from "@modules/common/components/divider"
-import { HttpTypes } from "@medusajs/types"
 
-const CartTemplate = ({
-  cart,
-  customer,
-}: {
+export default function CartTemplate({ cart, customer }: {
   cart: HttpTypes.StoreCart | null
   customer: HttpTypes.StoreCustomer | null
-}) => {
+}) {
   return (
-    <div className="py-12">
-      <div className="content-container" data-testid="cart-container">
+    <div className="velora-commerce">
+      <div className="velora-container velora-purchase" data-testid="cart-container">
+        <h1 className="velora-purchase-title">Your Shopping Bag</h1>
         {cart?.items?.length ? (
-          <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-x-40">
-            <div className="flex flex-col bg-white py-6 gap-y-6">
-              {!customer && (
-                <>
-                  <SignInPrompt />
-                  <Divider />
-                </>
-              )}
+          <div className="velora-purchase-grid velora-bag-grid">
+            <section aria-label="Items in your bag">
               <ItemsTemplate cart={cart} />
-            </div>
-            <div className="relative">
-              <div className="flex flex-col gap-y-8 sticky top-12">
-                {cart && cart.region && (
-                  <>
-                    <div className="bg-white py-6">
-                      <Summary cart={cart} />
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
+              {!customer && (
+                <p className="velora-bag-account">Already have an account? <Link href="/account">Sign in</Link></p>
+              )}
+              <Link href="/store" className="velora-text-link">Continue shopping</Link>
+            </section>
+            <Summary cart={cart} />
           </div>
-        ) : (
-          <div>
-            <EmptyCartMessage />
-          </div>
-        )}
+        ) : <EmptyCartMessage />}
       </div>
     </div>
   )
 }
-
-export default CartTemplate

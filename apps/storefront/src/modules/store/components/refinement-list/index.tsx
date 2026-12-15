@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useMemo } from "react"
+import type { HttpTypes } from "@medusajs/types"
 
 import {
   OPTION_VALUE_QUERY_KEY,
@@ -13,20 +14,20 @@ import SortProducts, { SortOptions } from "./sort-products"
 type RefinementListProps = {
   sortBy: SortOptions
   search?: boolean
-  hideOptionsPicker?: boolean
+  options: HttpTypes.StoreProductOption[]
   "data-testid"?: string
 }
 
 const RefinementList = ({
   sortBy,
-  hideOptionsPicker = false,
+  options,
   "data-testid": dataTestId,
 }: RefinementListProps) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const updateQueryParams = useCallback(
+  const getFilterPath = useCallback(
     (updater: (params: URLSearchParams) => void) => {
       const params = new URLSearchParams(searchParams.toString())
       updater(params)
@@ -34,29 +35,21 @@ const RefinementList = ({
       params.delete("page")
 
       const queryString = params.toString()
-      const currentQuery = searchParams.toString()
-      const nextPath = queryString ? `${pathname}?${queryString}` : pathname
-      const currentPath = currentQuery
-        ? `${pathname}?${currentQuery}`
-        : pathname
-
-      if (nextPath !== currentPath) {
-        router.push(nextPath)
-      }
+      return queryString ? `${pathname}?${queryString}` : pathname
     },
-    [pathname, router, searchParams]
+    [pathname, searchParams]
   )
 
   const setQueryParams = (name: string, value: string) =>
-    updateQueryParams((params) => params.set(name, value))
+    router.push(getFilterPath((params) => params.set(name, value)), { scroll: false })
 
   const selectedOptionValueIds = useMemo(
     () => parseOptionValueIds(searchParams),
     [searchParams]
   )
 
-  const setOptionValueIds = (valueIds: string[]) =>
-    updateQueryParams((params) => {
+  const optionHref = (valueIds: string[]) =>
+    getFilterPath((params) => {
       params.delete(OPTION_VALUE_QUERY_KEY)
       valueIds.forEach((valueId) =>
         params.append(OPTION_VALUE_QUERY_KEY, valueId)
@@ -64,17 +57,17 @@ const RefinementList = ({
     })
 
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:min-w-[250px] small:ml-[1.675rem]">
+    <div className="velora-scope-refinements">
       <SortProducts
         sortBy={sortBy}
         setQueryParams={setQueryParams}
         data-testid={dataTestId}
       />
-      {!hideOptionsPicker && (
-        <OptionsPicker
-          selectedValueIds={selectedOptionValueIds}
-          setOptionValueIds={setOptionValueIds}
-        />
+      {options.length > 0 && (
+        <details>
+          <summary>Filters{selectedOptionValueIds.length ? ` (${selectedOptionValueIds.length})` : ""}</summary>
+          <OptionsPicker options={options} selectedValueIds={selectedOptionValueIds} optionHref={optionHref} />
+        </details>
       )}
     </div>
   )

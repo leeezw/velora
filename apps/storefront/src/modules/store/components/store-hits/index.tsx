@@ -63,7 +63,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
   return (
     <>
       {showSkeleton ? (
-        <SkeletonProductGrid numberOfProducts={hitsPerPage} />
+        <SkeletonProductGrid numberOfProducts={Math.min(hitsPerPage, 5)} square />
       ) : !items.length ? (
         <Text
           className="py-16 text-center text-ui-fg-subtle"
@@ -73,7 +73,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
         </Text>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="velora-catalog-grid"
           data-testid="products-list"
         >
           {items.map((hit) =>
@@ -81,13 +81,13 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
               <li key={hit.objectID}>
                 <LocalizedClientLink
                   href={`/products/${hit.handle}`}
-                  className="group"
+                  className="velora-catalog-card group"
                 >
                   <div data-testid="product-wrapper">
-                    <Thumbnail thumbnail={hit.thumbnail} size="full" />
-                    <div className="flex txt-compact-medium mt-4 justify-between">
+                    <Thumbnail thumbnail={hit.thumbnail} size="square" className="velora-catalog-image" />
+                    <div className="velora-catalog-caption">
                       <Text
-                        className="text-ui-fg-subtle"
+                        className="velora-catalog-title"
                         data-testid="product-title"
                       >
                         {hit.title}

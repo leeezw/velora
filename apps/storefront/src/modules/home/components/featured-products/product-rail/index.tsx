@@ -1,7 +1,8 @@
 import { listProducts } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
+import { Text } from "@modules/common/components/ui"
 
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import InteractiveLink from "@modules/common/components/interactive-link"
 import ProductPreview from "@modules/products/components/product-preview"
 
 export default async function ProductRail({
@@ -12,7 +13,7 @@ export default async function ProductRail({
   region: HttpTypes.StoreRegion
 }) {
   const {
-    response: { products },
+    response: { products: pricedProducts },
   } = await listProducts({
     regionId: region.id,
     queryParams: {
@@ -21,28 +22,26 @@ export default async function ProductRail({
     },
   })
 
-  if (!products?.length) {
+  if (!pricedProducts) {
     return null
   }
 
   return (
-    <section className="velora-product-rail content-container" aria-label={collection.title}>
-      <div className="velora-section-heading">
-        <div>
-          <span className="velora-eyebrow">CURATED FOR YOU</span>
-          <h2>{collection.title}</h2>
-        </div>
-        <LocalizedClientLink href={`/collections/${collection.handle}`} className="velora-text-link">
-          Shop the edit <span aria-hidden="true">↗</span>
-        </LocalizedClientLink>
+    <div className="content-container py-12 small:py-24">
+      <div className="flex justify-between mb-8">
+        <Text className="txt-xlarge">{collection.title}</Text>
+        <InteractiveLink href={`/collections/${collection.handle}`}>
+          View all
+        </InteractiveLink>
       </div>
-      <ul className="velora-product-grid">
-        {products.slice(0, 8).map((product) => (
-          <li key={product.id}>
-            <ProductPreview product={product} region={region} isFeatured />
-          </li>
-        ))}
+      <ul className="grid grid-cols-2 small:grid-cols-3 gap-x-6 gap-y-24 small:gap-y-36">
+        {pricedProducts &&
+          pricedProducts.map((product) => (
+            <li key={product.id}>
+              <ProductPreview product={product} region={region} isFeatured />
+            </li>
+          ))}
       </ul>
-    </section>
+    </div>
   )
 }

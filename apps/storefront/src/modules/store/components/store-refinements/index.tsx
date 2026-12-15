@@ -1,46 +1,36 @@
 "use client"
 
-import { useSortBy } from "react-instantsearch"
+import SortMenu from "@modules/store/components/sort-menu"
 
-import FilterRadioGroup from "@modules/common/components/filter-radio-group"
-import {
-  CATEGORY_ATTRIBUTE,
-  LABELS_ATTRIBUTE,
-  getSortOptions,
-} from "./attributes"
+import { useSortBy } from "react-instantsearch"
+import { CATEGORY_ATTRIBUTE, LABELS_ATTRIBUTE, getSortOptions } from "./attributes"
 import CurrentRefinements from "./current-refinements"
 import OnSaleToggle from "./on-sale-toggle"
 import OptionRefinements from "./option-refinements"
 import PriceRange from "./price-range"
 import RefinementGroup from "./refinement-group"
 
-const SortProducts = ({ currencyCode }: { currencyCode: string }) => {
+export function StoreSort({ currencyCode }: { currencyCode: string }) {
   const items = getSortOptions(currencyCode)
   const { currentRefinement, refine } = useSortBy({ items })
 
-  return (
-    <FilterRadioGroup
-      title="Sort by"
-      items={items}
-      value={currentRefinement}
-      handleChange={refine}
-      data-testid="sort-by-container"
-    />
-  )
+  return <SortMenu items={items} value={currentRefinement} onChange={refine} />
 }
 
-const StoreRefinements = ({ currencyCode }: { currencyCode: string }) => {
+export default function StoreRefinements({ currencyCode }: { currencyCode: string }) {
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:w-[250px] small:shrink-0 small:ml-[1.675rem]">
-      <SortProducts currencyCode={currencyCode} />
+    <div className="velora-refinements">
+      <details>
+        <summary>Filters</summary>
+        <div className="velora-refinement-panel">
+          <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Category" />
+          <OptionRefinements />
+          <PriceRange currencyCode={currencyCode} />
+          <OnSaleToggle currencyCode={currencyCode} />
+          <RefinementGroup attribute={LABELS_ATTRIBUTE} title="Labels" />
+        </div>
+      </details>
       <CurrentRefinements currencyCode={currencyCode} />
-      <OptionRefinements />
-      <PriceRange currencyCode={currencyCode} />
-      <OnSaleToggle currencyCode={currencyCode} />
-      <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Category" />
-      <RefinementGroup attribute={LABELS_ATTRIBUTE} title="Labels" />
     </div>
   )
 }
-
-export default StoreRefinements

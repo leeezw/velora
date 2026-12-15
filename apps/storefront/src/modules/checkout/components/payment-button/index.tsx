@@ -193,13 +193,14 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
   return (
     <>
       <Button
-        disabled={notReady}
+        disabled={notReady || submitting}
         isLoading={submitting}
         onClick={handlePayment}
         size="large"
+        className="velora-purchase-cta"
         data-testid="submit-order-button"
       >
-        Place order
+        Place test order
       </Button>
       <ErrorMessage
         error={errorMessage}

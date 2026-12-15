@@ -1,41 +1,25 @@
-import { HttpTypes } from "@medusajs/types"
-import { Container } from "@modules/common/components/ui"
-import Image from "next/image"
+import Image from "@modules/common/components/store-image"
 
-type ImageGalleryProps = {
-  images: HttpTypes.StoreProductImage[]
-}
+type GalleryImage = { id: string; url: string }
 
-const ImageGallery = ({ images }: ImageGalleryProps) => {
+export default function ImageGallery({ images, title }: { images: GalleryImage[]; title: string }) {
+  if (!images.length) {
+    return <div className="velora-detail-photo velora-detail-photo-empty">Product photography coming soon</div>
+  }
+
   return (
-    <div className="flex items-start relative">
-      <div className="flex flex-col flex-1 small:mx-16 gap-y-4">
-        {images.map((image, index) => {
-          return (
-            <Container
-              key={image.id}
-              className="relative aspect-[29/34] w-full overflow-hidden bg-ui-bg-subtle"
-              id={image.id}
-            >
-              {!!image.url && (
-                <Image
-                  src={image.url}
-                  priority={index <= 2 ? true : false}
-                  className="absolute inset-0 rounded-rounded"
-                  alt={`Product image ${index + 1}`}
-                  fill
-                  sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
-                  style={{
-                    objectFit: "cover",
-                  }}
-                />
-              )}
-            </Container>
-          )
-        })}
-      </div>
+    <div className="velora-detail-photos" aria-label="Product photos">
+      {images.map((image, index) => (
+        <div key={image.id} className="velora-detail-photo">
+          <Image
+            src={image.url}
+            alt={images.length === 1 ? title : `${title}, view ${index + 1}`}
+            preload={index === 0}
+            fill
+            sizes="(max-width: 767px) 100vw, 52vw"
+          />
+        </div>
+      ))}
     </div>
   )
 }
-
-export default ImageGallery

@@ -17,8 +17,8 @@ export default async function PreviewPrice({ price }: { price: VariantPrice }) {
         </Text>
       )}
       <Text
-        className={clx("velora-price", {
-          "velora-price--sale": price.price_type === "sale",
+        className={clx("text-ui-fg-muted", {
+          "text-ui-fg-interactive": price.price_type === "sale",
         })}
         data-testid="price"
       >

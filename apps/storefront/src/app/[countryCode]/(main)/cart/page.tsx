@@ -5,7 +5,8 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 export const metadata: Metadata = {
-  title: "Cart",
+  title: "Shopping Bag | VELORA",
+  robots: { index: false, follow: false },
   description: "View your cart",
 }
 

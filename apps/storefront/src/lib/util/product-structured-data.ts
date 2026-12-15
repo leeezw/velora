@@ -1,6 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { STORE_NAME } from "./site"
+import { getStoreImageSource } from "./store-image-source"
 import {
   buildReturnPolicy,
   buildShippingDetails,
@@ -33,6 +34,8 @@ export const buildProductStructuredData = ({
   if (!images.length && product.thumbnail) {
     images.push(product.thumbnail)
   }
+  const absoluteImage = (source: string) => new URL(getStoreImageSource(source), productUrl).href
+  const imageUrls = images.map(absoluteImage)
   const description = product.description || product.title
   const brand = { "@type": "Brand", name: STORE_NAME }
   const policies = getRegionPolicies(region)
@@ -66,7 +69,7 @@ export const buildProductStructuredData = ({
       "@type": "Product",
       name: product.title,
       description,
-      image: images,
+      image: imageUrls,
       brand,
       sku: variants[0]?.sku || undefined,
       url: productUrl,
@@ -79,22 +82,35 @@ export const buildProductStructuredData = ({
     "@type": "ProductGroup",
     name: product.title,
     description,
-    image: images,
+    image: imageUrls,
     brand,
     url: productUrl,
     productGroupID: product.id,
-    variesBy: (product.options ?? []).map((option) => option.title),
+    variesBy: (product.options ?? []).flatMap(({ title }) => {
+      const property = title?.trim().toLowerCase()
+      const attribute = property === "colour" ? "color" : property
+      return attribute && ["color", "size", "material", "pattern"].includes(attribute)
+        ? [`https://schema.org/${attribute}`]
+        : []
+    }),
     hasVariant: variants.map((variant) => {
       const variantUrl = `${productUrl}?v_id=${variant.id}`
       return {
         "@type": "Product",
         name: `${product.title} - ${variant.title}`,
         sku: variant.sku || undefined,
-        image: variant.images?.[0]?.url || images[0],
+        image: variant.images?.[0]?.url ? absoluteImage(variant.images[0].url) : imageUrls[0],
         additionalProperty: (variant.options ?? []).map((value) => ({
           "@type": "PropertyValue",
           name: optionTitles.get(value.option_id ?? ""),
           value: value.value,
+        })),
+        ...Object.fromEntries((variant.options ?? []).flatMap((value) => {
+          const property = optionTitles.get(value.option_id ?? "")?.trim().toLowerCase()
+          const attribute = property === "colour" ? "color" : property
+          return attribute && ["color", "size", "material", "pattern"].includes(attribute)
+            ? [[attribute, value.value]]
+            : []
         })),
         offers: buildOffer(variant, variantUrl),
       }

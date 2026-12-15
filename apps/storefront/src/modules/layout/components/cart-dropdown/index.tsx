@@ -2,10 +2,10 @@
 
 import {
   Popover,
-  PopoverButton,
   PopoverPanel,
   Transition,
 } from "@headlessui/react"
+import { BagIcon } from "@modules/velora/icons"
 import { retrieveCart } from "@lib/data/cart"
 import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
 import { convertToLocale } from "@lib/util/money"
@@ -30,12 +30,9 @@ const CartDropdown = ({
   // Statically rendered pages can't read the cart cookie, so the cart is loaded in the browser.
   const [clientCart, setClientCart] = useState<HttpTypes.StoreCart | null>(null)
   const cartState = serverCart ?? clientCart
-  const [activeTimer, setActiveTimer] = useState<NodeJS.Timeout | undefined>(
-    undefined
-  )
+  const activeTimer = useRef<number | undefined>(undefined)
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false)
 
-  const open = () => setCartDropdownOpen(true)
   const close = () => setCartDropdownOpen(false)
 
   const totalItems = countItems(cartState)
@@ -66,40 +63,29 @@ const CartDropdown = ({
     return () => window.removeEventListener(CART_UPDATED_EVENT, load)
   }, [serverCart])
 
-  const timedOpen = () => {
-    open()
-
-    const timer = setTimeout(close, 5000)
-
-    setActiveTimer(timer)
-  }
-
   const openAndCancel = () => {
-    if (activeTimer) {
-      clearTimeout(activeTimer)
-    }
-
-    open()
+    window.clearTimeout(activeTimer.current)
+    setCartDropdownOpen(true)
   }
-
-  // Clean up the timer when the component unmounts
-  useEffect(() => {
-    return () => {
-      if (activeTimer) {
-        clearTimeout(activeTimer)
-      }
-    }
-  }, [activeTimer])
 
   const pathname = usePathname()
 
-  // open cart dropdown when modifying the cart items, but only if we're not on the cart page
+  // Wait for the new bag count to be painted before opening its preview.
   useEffect(() => {
-    if (itemRef.current !== totalItems && !pathname.includes("/cart")) {
-      timedOpen()
+    if (itemRef.current === totalItems || pathname.includes("/cart")) {
+      itemRef.current = totalItems
+      return
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalItems, itemRef.current])
+    const frame = requestAnimationFrame(() => {
+      itemRef.current = totalItems
+      setCartDropdownOpen(true)
+      activeTimer.current = window.setTimeout(() => setCartDropdownOpen(false), 5000)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(activeTimer.current)
+    }
+  }, [totalItems, pathname])
 
   return (
     <div
@@ -108,13 +94,9 @@ const CartDropdown = ({
       onMouseLeave={close}
     >
       <Popover className="relative h-full">
-        <PopoverButton className="h-full">
-          <LocalizedClientLink
-            className="hover:text-ui-fg-base"
-            href="/cart"
-            data-testid="nav-cart-link"
-          >{`Cart (${totalItems})`}</LocalizedClientLink>
-        </PopoverButton>
+        <LocalizedClientLink href="/cart" data-testid="nav-cart-link" onClick={close}>
+          <BagIcon count={totalItems} />
+        </LocalizedClientLink>
         <Transition
           show={cartDropdownOpen}
           as={Fragment}

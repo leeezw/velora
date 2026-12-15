@@ -1,19 +1,18 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
+import { MAX_LINE_ITEM_QUANTITY } from "@lib/util/cart-limits"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
-import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
 import { useParams, usePathname } from "next/navigation"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
-import { useRouter } from "next/navigation"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -37,15 +36,16 @@ export default function ProductActions({
   product,
   disabled,
 }: ProductActionsProps) {
-  const router = useRouter()
   const pathname = usePathname()
-  // Preselected on the server so the form posts a valid variant without JavaScript.
-  // The page is statically rendered, so `?v_id=` is applied after hydration.
+  // Preselect a valid variant for the native add-to-bag form. The linked variant is applied after hydration.
   const [options, setOptions] = useState<Record<string, string | undefined>>(
     () => optionsAsKeymap(getDefaultVariant(product)?.options ?? null) ?? {}
   )
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
+  const [quantity, setQuantity] = useState(1)
+  const [cartMessage, setCartMessage] = useState<{ text: string; error?: boolean }>()
+  const submitting = useRef(false)
   const countryCode = useParams().countryCode as string
 
   const selectedVariant = useMemo(() => {
@@ -102,8 +102,9 @@ export default function ProductActions({
       params.delete("v_id")
     }
 
-    router.replace(pathname + "?" + params.toString())
-  }, [selectedVariant, isValidVariant, isUrlVariantApplied])
+    const query = params.toString()
+    window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname)
+  }, [selectedVariant, isValidVariant, isUrlVariantApplied, pathname])
 
   const inStock = useMemo(
     () => isVariantInStock(selectedVariant),
@@ -114,20 +115,28 @@ export default function ProductActions({
 
   const inView = useIntersection(actionsRef, "0px")
 
-  // add the selected variant to the cart
+  const maxQuantity = selectedVariant?.manage_inventory && !selectedVariant.allow_backorder
+    ? Math.max(1, Math.min(selectedVariant.inventory_quantity ?? 1, MAX_LINE_ITEM_QUANTITY))
+    : MAX_LINE_ITEM_QUANTITY
+  const selectedQuantity = Math.min(quantity, maxQuantity)
+
   const handleAddToCart = async () => {
-    if (!selectedVariant?.id) return null
+    if (!selectedVariant?.id || !inStock || disabled || submitting.current) return
 
+    submitting.current = true
     setIsAdding(true)
+    setCartMessage(undefined)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-    })
-    notifyCartUpdated()
-
-    setIsAdding(false)
+    try {
+      await addToCart({ variantId: selectedVariant.id, quantity: selectedQuantity, countryCode })
+      notifyCartUpdated()
+      setCartMessage({ text: `Added to bag · ${selectedQuantity} ${selectedQuantity === 1 ? "item" : "items"}` })
+    } catch {
+      setCartMessage({ text: "Couldn’t add this item. Check the quantity and try again.", error: true })
+    } finally {
+      submitting.current = false
+      setIsAdding(false)
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -137,12 +146,12 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-2" ref={actionsRef}>
+      <div className="velora-detail-actions" ref={actionsRef}>
         <form
           method="post"
           action={`/${countryCode}/cart/add`}
           onSubmit={handleSubmit}
-          className="flex flex-col gap-y-2"
+          className="velora-detail-form"
           {...{
             toolname: "add_to_cart",
             tooldescription:
@@ -155,7 +164,9 @@ export default function ProductActions({
             name="variant_id"
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
-          <input type="hidden" name="quantity" value="1" />
+          <ProductPrice product={product} variant={selectedVariant} />
+          {product.material && <p className="velora-detail-material">{product.material}</p>}
+          {product.description && <p className="velora-detail-description" data-testid="product-description">{product.description}</p>}
           <div>
             {(product.variants?.length ?? 0) > 1 && (
               <div className="flex flex-col gap-y-4">
@@ -174,12 +185,9 @@ export default function ProductActions({
                     </div>
                   )
                 })}
-                <Divider />
               </div>
             )}
           </div>
-
-          <ProductPrice product={product} variant={selectedVariant} />
 
           {selectedVariant && isValidVariant && (
             <p
@@ -200,7 +208,7 @@ export default function ProductActions({
               !isValidVariant
             }
             variant="primary"
-            className="w-full h-10"
+            className="velora-cta"
             isLoading={isAdding}
             data-testid="add-product-button"
           >
@@ -208,8 +216,15 @@ export default function ProductActions({
               ? "Select variant"
               : !inStock || !isValidVariant
               ? "Out of stock"
-              : "Add to cart"}
+              : "Add to Bag"}
           </Button>
+          <fieldset className="velora-quantity" disabled={isAdding || !inStock || disabled}>
+            <legend className="sr-only">Quantity</legend>
+            <button type="button" aria-label="Decrease quantity" disabled={selectedQuantity <= 1} onClick={() => setQuantity(selectedQuantity - 1)}>−</button>
+            <input aria-label="Quantity" name="quantity" type="number" min={1} max={maxQuantity} value={selectedQuantity} onChange={(event) => setQuantity(Math.max(1, Math.min(event.target.valueAsNumber || 1, maxQuantity)))} />
+            <button type="button" aria-label="Increase quantity" disabled={selectedQuantity >= maxQuantity} onClick={() => setQuantity(selectedQuantity + 1)}>+</button>
+          </fieldset>
+          <p role="status" className={cartMessage?.error ? "velora-cart-error" : "velora-cart-message"}>{cartMessage?.text}</p>
         </form>
         <MobileActions
           product={product}
@@ -220,6 +235,7 @@ export default function ProductActions({
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
           show={!inView}
+          feedback={cartMessage}
           optionsDisabled={!!disabled || isAdding}
         />
       </div>

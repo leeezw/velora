@@ -1,0 +1,336 @@
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/velora/bodoni.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("/velora/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --velora-cream: #f5f0e8;
+  --velora-champagne: #d8c8b4;
+  --velora-gold: #b39a68;
+  --velora-taupe: #817363;
+  --velora-ink: #292622;
+  --velora-serif: "Bodoni Moda", Georgia, serif;
+}
+
+body { font-family: Inter, Arial, sans-serif; }
+.velora-container { width: min(100%, 1720px); margin-inline: auto; padding-inline: clamp(20px, 3.9vw, 64px); }
+.velora-eyebrow { font-size: 12px; letter-spacing: .27em; text-transform: uppercase; }
+.velora-wordmark { width: fit-content; font-family: var(--velora-serif); font-size: 2rem; letter-spacing: .18em; line-height: 1.2; }
+.velora-photo { position: relative; overflow: hidden; background: var(--velora-champagne); }
+.velora-photo img { object-fit: cover; }
+
+.velora-commerce { background: var(--velora-cream); color: var(--velora-ink); }
+.velora-commerce :is(a, button, input, select, summary):focus-visible { outline: 2px solid #644e33; outline-offset: 3px; }
+.velora-catalog { padding-block: clamp(32px, 5vw, 75px) clamp(64px, 8vw, 116px); }
+.velora-catalog-heading h1, .velora-detail h1, .velora-related h2 {
+  font-family: var(--velora-serif);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+}
+.velora-catalog-heading h1 { font-size: clamp(2.55rem, 4.8vw, 4.75rem); }
+.velora-catalog-heading p { margin-top: .65rem; max-width: 55ch; }
+.velora-category-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px clamp(14px, 2.2vw, 32px); margin-block: 22px; }
+.velora-category-nav a { font-size: .93rem; padding-block: 9px; border-bottom: 1px solid transparent; }
+.velora-category-nav a:hover, .velora-category-nav a[aria-current="page"] { border-bottom-color: #493526; }
+.velora-catalog-tools { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
+.velora-catalog-search, .velora-sort, .velora-refinements summary, .velora-scope-refinements summary {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  padding-inline: 13px;
+  min-height: 45px;
+  background: #fbf8f3;
+  border: 1px solid var(--velora-champagne);
+  border-radius: 5px;
+}
+.velora-catalog-search { width: min(100%, 330px); font-size: .9rem; }
+.velora-catalog-search input { min-width: 0; flex: 1; background: transparent; min-height: 43px; }
+.velora-catalog-search input:focus-visible { outline-offset: 0; }
+.velora-catalog-search button { white-space: nowrap; }
+.velora-sort {
+  width: 252px;
+  max-width: 100%;
+  justify-content: space-between;
+  cursor: pointer;
+  color: #38271b;
+  text-align: left;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.velora-sort-label {
+  font-size: .655rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #78604a;
+  border-right: 1px solid #decebb;
+  padding-right: .8rem;
+}
+.velora-sort-value { flex: 1; font-size: .835rem; font-weight: 450; }
+.velora-sort .v-icon { width: 14px; height: 14px; stroke-width: 1.65; transition: transform 160ms ease; }
+.velora-sort:hover, .velora-sort[aria-expanded="true"], .velora-commerce .velora-sort:focus-visible {
+  border-color: #a78654;
+  background: #fffcf7;
+}
+.velora-sort[aria-expanded="true"] .v-icon { transform: rotate(180deg); }
+.velora-commerce .velora-sort:focus-visible { outline: 2px solid #946f40; outline-offset: 2px; }
+
+/* The list is portaled to the document body so the product grid can't clip it. */
+.velora-sort-menu {
+  z-index: 40;
+  width: var(--button-width);
+  min-width: min(205px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(22rem, 70dvh);
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #d5c2aa;
+  border-radius: 6px;
+  background: #fffcf7;
+  color: #39291e;
+  box-shadow: 0 9px 26px #482d161a, 0 2px 5px #482d160a;
+  outline: none;
+  transition: opacity 140ms ease;
+}
+.velora-sort-menu[data-closed] { opacity: 0; }
+.velora-sort-choice {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  font-size: .855rem;
+  line-height: 1.35;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
+.velora-sort-choice .v-icon { width: 17px; height: 17px; color: #8b6733; visibility: hidden; }
+.velora-sort-choice[data-selected] { font-weight: 540; background: #f1e7da; color: #513717; }
+.velora-sort-choice[data-selected] .v-icon { visibility: visible; }
+.velora-sort-choice[data-focus] { background: #f6efe6; }
+@media (forced-colors: active) {
+  .velora-sort-choice[data-focus] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+.velora-refinements { margin-bottom: 24px; display: grid; gap: 12px; }
+.velora-refinements summary, .velora-scope-refinements summary { width: max-content; cursor: pointer; font-size: .88rem; }
+.velora-refinements summary::-webkit-details-marker, .velora-scope-refinements summary::-webkit-details-marker, .velora-detail-tabs summary::-webkit-details-marker { display: none; }
+.velora-refinements summary::after, .velora-scope-refinements summary::after, .velora-detail-tabs summary::after { content: "+"; }
+.velora-refinements details[open] > summary::after, .velora-scope-refinements details[open] > summary::after, .velora-detail-tabs details[open] > summary::after { content: "−"; }
+.velora-refinement-panel { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 22px; margin-top: 12px; padding: 18px; border: 1px solid var(--velora-champagne); background: #fbf8f3; }
+.velora-scope-refinements { display: flex; flex-wrap: wrap; justify-content: end; align-items: start; gap: 12px; }
+.velora-scope-refinements details > div { margin-top: 12px; padding: 12px; background: #fbf8f3; border: 1px solid var(--velora-champagne); }
+.velora-catalog-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px 18px; }
+.velora-catalog-card { display: block; }
+.velora-catalog-card .velora-catalog-image { background: #e8dac8; border-radius: 0; box-shadow: none; }
+.velora-catalog-card img { transition: transform 220ms ease-out; }
+@media (hover: hover) {
+  .velora-catalog-card:hover img { transform: scale(1.035); }
+}
+.velora-catalog-caption { display: grid; gap: 4px; margin-top: 12px; font-size: .9rem; line-height: 1.4; }
+.velora-catalog-title { color: var(--velora-ink); }
+.velora-catalog-card:hover .velora-catalog-title { text-decoration: underline; text-underline-offset: 3px; }
+.velora-catalog-empty { padding-block: 40px; text-align: center; }
+
+.velora-detail { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(26px, 4.2vw, 80px); padding-block: clamp(30px, 4vw, 64px) clamp(38px, 5vw, 80px); align-items: start; }
+.velora-detail-gallery { min-width: 0; }
+.velora-detail-photos { display: grid; gap: 12px; }
+.velora-detail-photo { position: relative; aspect-ratio: 69 / 65; background: #e8dac8; }
+.velora-detail-photo img { object-fit: cover; }
+.velora-detail-photo-empty { display: grid; place-items: center; text-align: center; }
+.velora-detail-info { max-width: 520px; padding-top: clamp(10px, 2.6vw, 42px); }
+.velora-detail-info .velora-eyebrow { display: inline-block; margin-bottom: 9px; }
+.velora-detail h1 { font-size: clamp(2.55rem, 3.4vw, 3.7rem); overflow-wrap: anywhere; }
+.velora-detail-form { display: grid; gap: 16px; margin-top: 12px; }
+.velora-detail-form > div:empty { display: none; }
+.velora-detail-price { font-size: clamp(1.15rem, 1.75vw, 1.55rem); color: var(--velora-ink); }
+.velora-detail-description { max-width: 47ch; color: #56493e; white-space: pre-line; line-height: 1.65; }
+.velora-option { display: flex; min-width: 72px; min-height: 44px; align-items: center; justify-content: center; padding: 0 13px; color: var(--velora-ink); background: #fbf8f3; border: 1px solid var(--velora-champagne); font-size: .9rem; cursor: pointer; }
+input:checked + .velora-option { border-color: #493526; background: #e9dfd0; }
+input:focus-visible + .velora-option { outline: 2px solid #644e33; outline-offset: 2px; }
+button.velora-cta { display: flex; width: 100%; min-height: 48px; border: 1px solid #493526; border-radius: 0; background: #493526; color: var(--velora-cream); box-shadow: none; }
+button.velora-cta:hover { background: var(--velora-ink); }
+button.velora-cta:disabled { background: #ded3c5; color: #64574a; border-color: var(--velora-champagne); }
+.velora-quantity { display: flex; justify-self: start; align-items: center; width: max-content; background: #fbf8f3; border: 1px solid var(--velora-champagne); }
+.velora-quantity button, .velora-quantity input { width: 44px; min-height: 42px; background: transparent; text-align: center; }
+.velora-quantity input { appearance: textfield; }
+.velora-quantity input::-webkit-inner-spin-button, .velora-quantity input::-webkit-outer-spin-button { appearance: none; }
+.velora-quantity button:disabled { color: #817363; }
+.velora-cart-message, .velora-cart-error { font-size: .84rem; }
+.velora-cart-message:empty { display: none; }
+.velora-cart-error { color: #8e302a; }
+.velora-detail-tabs { margin-top: 23px; border-top: 1px solid var(--velora-champagne); }
+.velora-detail-tabs details { border-bottom: 1px solid var(--velora-champagne); }
+.velora-detail-tabs summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 49px; cursor: pointer; }
+.velora-detail-tabs :is(dl, p) { padding-bottom: 15px; color: #56493e; font-size: .9rem; line-height: 1.55; }
+.velora-detail-tabs dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.velora-detail-tabs a { text-decoration: underline; text-underline-offset: 3px; }
+.velora-related { padding-block: 35px 60px; border-top: 1px solid var(--velora-champagne); }
+.velora-related h2 { font-size: clamp(2rem, 3vw, 2.85rem); margin-bottom: 20px; }
+@media (max-width: 1023px) {
+  .velora-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .velora-catalog { padding-block: 28px 48px; }
+  .velora-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .velora-category-nav { gap: 1px 15px; margin-block: 13px 17px; }
+  .velora-category-nav a { font-size: .8rem; }
+  .velora-catalog-tools { gap: 10px; }
+  .velora-catalog-search { width: 100%; }
+  .velora-scope-refinements { width: 100%; justify-content: start; gap: 8px; }
+  .velora-catalog-tools > .velora-sort { width: 100%; }
+  .velora-scope-refinements .velora-sort { flex: 1 1 180px; }
+  .velora-sort { padding-inline: 11px; gap: .5rem; }
+  .velora-sort-label { padding-right: .55rem; font-size: .61rem; }
+  .velora-scope-refinements summary { padding-inline: 11px; gap: .5rem; font-size: .83rem; }
+  .velora-scope-refinements details[open] { width: 100%; }
+  .velora-catalog-caption { margin-top: 8px; font-size: .83rem; }
+  .velora-detail { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 16px; }
+  .velora-detail-photos { grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .velora-detail-photo { scroll-snap-align: start; }
+  .velora-detail-info { max-width: none; padding-top: 0; }
+  .velora-detail h1 { font-size: clamp(2.2rem, 8vw, 3.4rem); }
+  .velora-related { padding-bottom: 125px; }
+}
+@media (max-width: 385px) {
+  .velora-scope-refinements:has(details) .velora-sort-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .velora-sort, .velora-sort .v-icon, .velora-sort-menu, .velora-catalog-card img { transition: none; }
+}
+
+.velora-option[aria-current="true"] { border-color: #493526; background: #e9dfd0; }
+.velora-scope-options fieldset + fieldset { margin-top: 12px; }
+.velora-scope-options legend { margin-bottom: 6px; font-size: .86rem; }
+.velora-scope-options .velora-option { min-width: 38px; }
+
+.velora-detail-material { font-size: .92rem; }
+
+.velora-purchase { padding-block: clamp(32px, 4vw, 60px) clamp(68px, 9vw, 132px); }
+.velora-purchase-title, .velora-purchase-summary h2, .velora-checkout-step h2, .velora-checkout-subheading, .velora-empty-bag h2 {
+  font-family: var(--velora-serif);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+}
+.velora-purchase-title { font-size: clamp(2.6rem, 4.4vw, 4.45rem); margin-bottom: clamp(23px, 3.7vw, 49px); }
+.velora-purchase-grid { display: grid; align-items: start; gap: clamp(28px, 6vw, 100px); }
+.velora-bag-grid { grid-template-columns: minmax(0, 2fr) minmax(290px, .92fr); }
+.velora-checkout-grid { grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr); }
+.velora-text-link { color: var(--velora-ink); width: fit-content; text-decoration: underline; text-underline-offset: 4px; font-size: .88rem; }
+.velora-text-link:hover { color: #69553f; }
+.velora-text-link:disabled { opacity: .6; }
+.velora-purchase-cta {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 49px;
+  gap: 18px;
+  padding-inline: 16px;
+  border: 1px solid #493526;
+  border-radius: 0;
+  box-shadow: none;
+  background: #493526;
+  color: var(--velora-cream);
+  font-size: .91rem;
+}
+.velora-purchase-cta:hover { background: var(--velora-ink); }
+.velora-purchase-cta:disabled { background: #ded3c5; color: #64574a; border-color: var(--velora-champagne); }
+.velora-purchase-summary { display: grid; min-width: 0; gap: 17px; padding: clamp(18px, 2.35vw, 34px); background: #f8f4ee; border: 1px solid var(--velora-champagne); }
+.velora-purchase-summary h2 { font-size: clamp(1.85rem, 2.85vw, 2.65rem); }
+.velora-purchase-summary .velora-purchase-cta { width: 100%; }
+.velora-purchase-summary .velora-cart-totals { font-size: .88rem; }
+.velora-cart-totals span:last-child { flex-shrink: 0; text-align: right; }
+.velora-cart-totals > div > div { gap: 8px; }
+.velora-purchase-note { font-size: .79rem; line-height: 1.5; color: #655748; }
+.velora-bag-items { display: grid; gap: 18px; }
+.velora-bag-item { display: grid; grid-template-columns: minmax(110px, 240px) minmax(0, 1fr) auto; align-items: start; gap: clamp(14px, 2.5vw, 36px); padding-bottom: 20px; border-bottom: 1px solid var(--velora-champagne); }
+.velora-bag-photo { display: block; min-width: 0; }
+.velora-bag-photo > div { border-radius: 0; box-shadow: none; }
+.velora-bag-item-info { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; padding-block: 9px; }
+.velora-bag-item-title { font-family: var(--velora-serif); font-size: clamp(1.35rem, 2vw, 1.95rem); line-height: 1.16; overflow-wrap: anywhere; }
+.velora-bag-meta { color: #655748; font-size: .86rem; }
+.velora-bag-item .velora-quantity { margin-top: 10px; }
+.velora-quantity output { display: grid; place-items: center; min-width: 42px; min-height: 44px; font-size: .88rem; }
+.velora-bag-line-total { padding-top: 11px; white-space: nowrap; }
+.velora-bag-account { margin-block: 18px 10px; font-size: .87rem; }
+.velora-bag-account a { text-decoration: underline; text-underline-offset: 3px; }
+.velora-bag-grid section > a { display: inline-block; margin-top: 14px; }
+.velora-bag-preview { gap: 12px; }
+.velora-bag-preview .velora-bag-item { grid-template-columns: 66px minmax(0, 1fr) auto; gap: 12px; padding-bottom: 12px; }
+.velora-bag-preview .velora-bag-item-title { font-family: inherit; font-size: .88rem; }
+.velora-bag-preview .velora-bag-item-info, .velora-bag-preview .velora-bag-line-total { padding-top: 0; }
+.velora-bag-preview .velora-bag-meta { font-size: .76rem; }
+
+.velora-discount label { display: block; margin-bottom: 6px; font-size: .83rem; }
+.velora-discount-entry { display: flex; min-width: 0; }
+.velora-discount-entry :is(input, button) { min-height: 44px; padding-inline: 11px; border: 1px solid var(--velora-champagne); background: #fffaf5; font-size: .87rem; }
+.velora-discount-entry input { flex: 1; min-width: 0; }
+.velora-discount-entry button { border-left: 0; background: #ebe1d3; }
+.velora-discount-entry button:disabled { color: #776a59; }
+.velora-discount-applied { display: grid; gap: 6px; margin-top: 10px; }
+.velora-discount-applied li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 5px 9px; background: #ede4d7; font-size: .81rem; }
+.velora-discount-applied li span { overflow-wrap: anywhere; }
+
+.velora-purchase > .velora-text-link { display: inline-block; margin-bottom: 12px; }
+.velora-checkout-preview { background: #e9dfd0; padding: 12px 15px; font-size: .86rem; line-height: 1.5; margin: -10px 0 24px; }
+.velora-checkout-steps { display: grid; min-width: 0; gap: 21px; }
+.velora-checkout-step { min-width: 0; border-bottom: 1px solid var(--velora-champagne); padding-bottom: 19px; }
+.velora-checkout-step h2, .velora-checkout-subheading { font-size: clamp(1.6rem, 2.1vw, 2.14rem); }
+.velora-checkout-subheading { margin: 22px 0 12px; }
+.velora-checkout-fields, .velora-checkout-field-pair, .velora-checkout-field-trio { display: grid; gap: 12px; min-width: 0; }
+.velora-checkout-field-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.velora-checkout-field-trio, .velora-checkout-address-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.velora-checkout-address-summary { display: grid; gap: 14px; overflow-wrap: anywhere; }
+.velora-checkout-step :is(input:not([type="checkbox"]):not([type="radio"]), select) { min-width: 0; min-height: 48px; border-color: var(--velora-champagne); border-radius: 0; background: #fcf9f4; }
+.velora-checkout-step select { width: 100%; padding-right: 38px; }
+.velora-checkout-step [role="radio"] { border-radius: 0; border-color: var(--velora-champagne); background: #fcf9f4; }
+.velora-checkout-step button[data-testid^="submit-"] { border: 1px solid #493526; border-radius: 0; background: #493526; color: var(--velora-cream); min-height: 45px; box-shadow: none; }
+.velora-checkout-step button[data-testid^="submit-"]:disabled { background: #ded3c5; color: #64574a; border-color: var(--velora-champagne); }
+
+.velora-empty-bag { min-height: 270px; padding-block: 28px; border-block: 1px solid var(--velora-champagne); }
+.velora-empty-bag h2 { font-size: 1.8rem; margin-bottom: 17px; }
+.velora-receipt { min-height: 100svh; padding: clamp(28px, 5.5vw, 78px) 20px 85px; text-align: center; }
+.velora-receipt header .velora-wordmark { font-size: clamp(2rem, 3.5vw, 3.25rem); }
+.velora-receipt-content { width: min(100%, 670px); margin: clamp(60px, 11.5vw, 167px) auto 0; }
+.velora-receipt .velora-purchase-title { margin-bottom: 16px; }
+.velora-receipt-number { font-size: .88rem; letter-spacing: .08em; margin-block: 8px 12px; }
+.velora-receipt-note { max-width: 47ch; margin: 0 auto 25px; line-height: 1.6; color: #655748; }
+.velora-receipt .velora-purchase-cta { min-width: min(240px, 100%); margin-top: 12px; }
+.velora-receipt-details { text-align: left; margin-top: 32px; border-block: 1px solid var(--velora-champagne); }
+.velora-receipt-details summary { width: fit-content; cursor: pointer; padding-block: 13px; margin-inline: auto; font-size: .86rem; }
+.velora-receipt-details > p { display: flex; justify-content: space-between; gap: 8px; margin-block: 13px; font-size: .86rem; overflow-wrap: anywhere; }
+
+@media (min-width: 960px) {
+  .velora-purchase-summary { position: sticky; top: 22px; }
+}
+@media (max-width: 767px) {
+  .velora-purchase-grid { grid-template-columns: minmax(0, 1fr); }
+  .velora-bag-item { grid-template-columns: minmax(72px, 29vw) minmax(0, 1fr); gap: 9px 15px; }
+  .velora-bag-item-info { padding-top: 0; }
+  .velora-bag-line-total { grid-column: 2; padding-top: 0; }
+  .velora-bag-preview .velora-bag-line-total { grid-column: auto; }
+  .velora-checkout-field-trio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .velora-checkout-field-trio > :first-child { grid-column: 1 / -1; }
+  .velora-checkout-address-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.velora-checkout-step-header { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.velora-checkout-step-header h2 { min-width: 0; align-items: center; }
+.velora-checkout-step-header h2 svg { flex-shrink: 0; }
+.velora-checkout-step-header button { white-space: nowrap; }
+.velora-receipt-content { width: min(100%, 890px); }
+.velora-receipt-details { width: min(100%, 650px); margin-inline: auto; }
+.velora-purchase :is([data-testid="cart-discount"], [data-testid="product-price"], [data-testid="product-unit-price"]) { color: #62492f; }

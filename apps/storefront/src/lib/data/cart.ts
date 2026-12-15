@@ -258,24 +258,29 @@ export async function initiatePaymentSession(
 export async function applyPromotions(codes: string[]) {
   const cartId = await getCartId()
 
-  if (!cartId) {
-    throw new Error("No existing cart found")
+  if (!cartId) return { error: "Your shopping bag is no longer available." }
+
+  const headers = await getAuthHeaders()
+
+  try {
+    const { cart } = await sdk.store.cart.update(
+      cartId,
+      { promo_codes: codes },
+      { fields: "id,*promotions" },
+      headers
+    )
+
+    const [cartCacheTag, fulfillmentCacheTag] = await Promise.all([
+      getCacheTag("carts"),
+      getCacheTag("fulfillment"),
+    ])
+    revalidateTag(cartCacheTag, { expire: 0 })
+    revalidateTag(fulfillmentCacheTag, { expire: 0 })
+
+    return { cart }
+  } catch {
+    return { error: "The discount could not be updated." }
   }
-
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  return sdk.store.cart
-    .update(cartId, { promo_codes: codes }, {}, headers)
-    .then(async () => {
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag, { expire: 0 })
-
-      const fulfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fulfillmentCacheTag, { expire: 0 })
-    })
-    .catch(medusaError)
 }
 
 export async function applyGiftCard(code: string) {
@@ -322,63 +327,61 @@ export async function removeGiftCard(
 }
 
 export async function submitPromotionForm(
-  currentState: unknown,
+  _currentState: unknown,
   formData: FormData
 ) {
-  const code = formData.get("code") as string
-  try {
-    await applyPromotions([code])
-  } catch (e: any) {
-    return e.message
-  }
+  const code = String(formData.get("code") ?? "").trim()
+  const result = await applyPromotions(code ? [code] : [])
+  return result.error
 }
 
 // TODO: Pass a POJO instead of a form entity here
-export async function setAddresses(currentState: unknown, formData: FormData) {
+export async function setAddresses(_currentState: unknown, formData: FormData) {
   try {
     if (!formData) {
       throw new Error("No form data found when setting addresses")
     }
-    const cartId = getCartId()
+    const cartId = await getCartId()
     if (!cartId) {
       throw new Error("No existing cart found when setting addresses")
     }
 
-    const data = {
+    const field = (name: string) => String(formData.get(name) ?? "").trim()
+    const data: HttpTypes.StoreUpdateCart = {
       shipping_address: {
-        first_name: formData.get("shipping_address.first_name"),
-        last_name: formData.get("shipping_address.last_name"),
-        address_1: formData.get("shipping_address.address_1"),
-        address_2: "",
-        company: formData.get("shipping_address.company"),
-        postal_code: formData.get("shipping_address.postal_code"),
-        city: formData.get("shipping_address.city"),
-        country_code: formData.get("shipping_address.country_code"),
-        province: formData.get("shipping_address.province"),
-        phone: formData.get("shipping_address.phone"),
+        first_name: field("shipping_address.first_name"),
+        last_name: field("shipping_address.last_name"),
+        address_1: field("shipping_address.address_1"),
+        address_2: field("shipping_address.address_2"),
+        company: field("shipping_address.company"),
+        postal_code: field("shipping_address.postal_code"),
+        city: field("shipping_address.city"),
+        country_code: field("shipping_address.country_code"),
+        province: field("shipping_address.province"),
+        phone: field("shipping_address.phone"),
       },
-      email: formData.get("email"),
-    } as any
+      email: field("email"),
+    }
 
     const sameAsBilling = formData.get("same_as_billing")
     if (sameAsBilling === "on") data.billing_address = data.shipping_address
 
     if (sameAsBilling !== "on")
       data.billing_address = {
-        first_name: formData.get("billing_address.first_name"),
-        last_name: formData.get("billing_address.last_name"),
-        address_1: formData.get("billing_address.address_1"),
-        address_2: "",
-        company: formData.get("billing_address.company"),
-        postal_code: formData.get("billing_address.postal_code"),
-        city: formData.get("billing_address.city"),
-        country_code: formData.get("billing_address.country_code"),
-        province: formData.get("billing_address.province"),
-        phone: formData.get("billing_address.phone"),
+        first_name: field("billing_address.first_name"),
+        last_name: field("billing_address.last_name"),
+        address_1: field("billing_address.address_1"),
+        address_2: field("billing_address.address_2"),
+        company: field("billing_address.company"),
+        postal_code: field("billing_address.postal_code"),
+        city: field("billing_address.city"),
+        country_code: field("billing_address.country_code"),
+        province: field("billing_address.province"),
+        phone: field("billing_address.phone"),
       }
     await updateCart(data)
-  } catch (e: any) {
-    return e.message
+  } catch (error) {
+    return error instanceof Error ? error.message : "Couldn’t save your address."
   }
 
   redirect(
@@ -392,6 +395,10 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
  * @returns The cart object if the order was successful, or null if not.
  */
 export async function placeOrder(cartId?: string) {
+  if (process.env.NODE_ENV !== "development") {
+    throw new Error("Order submission is only available in local development.")
+  }
+
   const id = cartId || (await getCartId())
 
   if (!id) {
@@ -418,7 +425,7 @@ export async function placeOrder(cartId?: string) {
     const orderCacheTag = await getCacheTag("orders")
     revalidateTag(orderCacheTag, { expire: 0 })
 
-    removeCartId()
+    await removeCartId()
     redirect(`/${countryCode}/order/${cartRes?.order.id}/confirmed`)
   }
 

@@ -1,46 +1,19 @@
-"use client"
-
-import { Button, Heading } from "@modules/common/components/ui"
-
+import type { HttpTypes } from "@medusajs/types"
+import { getCheckoutStep } from "@lib/util/checkout-step"
 import CartTotals from "@modules/common/components/cart-totals"
-import Divider from "@modules/common/components/divider"
 import DiscountCode from "@modules/checkout/components/discount-code"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { HttpTypes } from "@medusajs/types"
+import Link from "@modules/common/components/localized-client-link"
 
-type SummaryProps = {
-  cart: HttpTypes.StoreCart
-}
-
-function getCheckoutStep(cart: HttpTypes.StoreCart) {
-  if (!cart?.shipping_address?.address_1 || !cart.email) {
-    return "address"
-  } else if (cart?.shipping_methods?.length === 0) {
-    return "delivery"
-  } else {
-    return "payment"
-  }
-}
-
-const Summary = ({ cart }: SummaryProps) => {
-  const step = getCheckoutStep(cart)
-
+export default function Summary({ cart }: { cart: HttpTypes.StoreCart }) {
   return (
-    <div className="flex flex-col gap-y-4">
-      <Heading level="h2" className="text-[2rem] leading-[2.75rem]">
-        Summary
-      </Heading>
+    <aside className="velora-purchase-summary" aria-labelledby="bag-summary">
+      <h2 id="bag-summary">Order Summary</h2>
+      <CartTotals totals={cart} shippingPending={!cart.shipping_methods?.length} estimated />
+      <Link href={`/checkout?step=${getCheckoutStep(cart)}`} className="velora-purchase-cta" data-testid="checkout-button">
+        Checkout <span aria-hidden="true">→</span>
+      </Link>
       <DiscountCode cart={cart} />
-      <Divider />
-      <CartTotals totals={cart} />
-      <LocalizedClientLink
-        href={"/checkout?step=" + step}
-        data-testid="checkout-button"
-      >
-        <Button className="w-full h-10">Go to checkout</Button>
-      </LocalizedClientLink>
-    </div>
+      <p className="velora-purchase-note">Payment and carrier integrations are pending.</p>
+    </aside>
   )
 }
-
-export default Summary

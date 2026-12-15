@@ -1,99 +1,96 @@
-import { Metadata } from "next"
-
-import FeaturedProducts from "@modules/home/components/featured-products"
-import Hero from "@modules/home/components/hero"
-import { listCollections } from "@lib/data/collections"
-import { getRegion, listRegions } from "@lib/data/regions"
+import Image from "@modules/common/components/store-image"
+import type { Metadata } from "next"
+import { listProducts } from "@lib/data/products"
+import { Hero, Community } from "@modules/velora/home-controls"
+import { Benefits, Featured, featuredHandles } from "@modules/velora/features"
+import { Icon } from "@modules/velora/icons"
+import { getSiteOrigin } from "@lib/util/site"
 import { toJsonLd } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
-import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
+import Link from "@modules/common/components/localized-client-link"
 
-export const dynamic = "force-static"
-export const revalidate = 60
+const title = "VELORA | Fine Everyday Jewelry"
+const description = "Discover refined earrings, necklaces, rings and bracelets from VELORA. Elegance in Every Moment."
+const categories = ["Earrings", "Necklaces", "Rings", "Bracelets"]
 
-export async function generateMetadata(props: {
-  params: Promise<{ countryCode: string }>
-}): Promise<Metadata> {
-  const { countryCode } = await props.params
-  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+type PageProps = { params: Promise<{ countryCode: string }> }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const [{ countryCode }, origin] = await Promise.all([params, getSiteOrigin()])
+  const url = `${origin}/${countryCode}`
   return {
-    title: "VELORA | Fine Everyday Jewelry",
-    description:
-      "Discover VELORA: considered jewelry for your everyday moments. Explore modern, understated pieces designed to feel like you.",
-    alternates: {
-      canonical: `${origin}/${countryCode}`,
-      languages: {
-        ...Object.fromEntries(
-          listCountryCodes(regions).map((code) => [
-            `en-${code.toUpperCase()}`,
-            `${origin}/${code}`,
-          ])
-        ),
-        "x-default": origin,
-      },
-    },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "VELORA", images: ["/velora/hero.webp"], type: "website" },
   }
 }
 
-export default async function Home(props: {
-  params: Promise<{ countryCode: string }>
-}) {
-  const params = await props.params
-
-  const { countryCode } = params
-
-  const region = await getRegion(countryCode)
-
-  const { collections } = await listCollections({
-    fields: "id, handle, title",
-  })
-
-  if (!collections || !region) {
-    return null
-  }
-
-  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
-  const homeUrl = `${origin}/${countryCode}`
-  const returnPolicies = buildRegionsReturnPolicies(regions)
-  const structuredData = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: STORE_NAME,
-      url: origin,
-      ...(returnPolicies.length
-        ? { hasMerchantReturnPolicy: returnPolicies }
-        : {}),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: STORE_NAME,
-      url: homeUrl,
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${homeUrl}/search?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
-    },
-  ]
+export default async function Home({ params }: PageProps) {
+  const { countryCode } = await params
+  const preview = process.env.VELORA_STOREFRONT_PUBLIC !== "true"
+  const [origin, catalog] = await Promise.all([
+    getSiteOrigin(),
+    listProducts({ countryCode, queryParams: { handle: featuredHandles, limit: featuredHandles.length } })
+      .catch((error) => {
+        console.error("Unable to load VELORA featured products", error)
+        return null
+      }),
+  ])
+  const products = featuredHandles.flatMap((handle) =>
+    catalog?.response.products.filter((product) => product.handle === handle) ?? []
+  )
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
-      />
+    <div className="velora-home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd({
+        "@context": "https://schema.org", "@type": "WebSite", name: "VELORA", url: origin,
+      }) }} />
       <Hero />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
-          <FeaturedProducts collections={collections} region={region} />
-        </ul>
-      </div>
-    </>
+
+      <section className="velora-categories" aria-label="Shop by Category">
+        {categories.map((category) => {
+          const handle = category.toLowerCase()
+          return (
+            <Link key={handle} href={`/categories/${handle}`} className="velora-category" data-category={handle}>
+              <Image src={`/velora/home/${handle}.webp`} alt="" fill sizes="(max-width: 767px) 46vw, 23vw" />
+              <div>
+                <h2>{category}</h2>
+                <span>Shop Now <Icon name="arrow" /></span>
+              </div>
+            </Link>
+          )
+        })}
+      </section>
+
+      <section className="velora-essentials" aria-labelledby="essentials-title">
+        <div className="v-collection-image">
+          <Image src="/velora/home/collection.webp" alt="Layered gold rings on sunlit stone" fill sizes="(max-width: 767px) 100vw, 68vw" />
+        </div>
+        <div className="v-collection-copy">
+          <p className="velora-eyebrow">Essentials Collection</p>
+          <h2 id="essentials-title">The Essentials</h2>
+          <p>Modern classics designed for everyday wear.<br />Effortless, versatile, and always in style.</p>
+          <Link href="/collections/essentials" className="velora-button">
+            Explore Essentials <Icon name="arrow" />
+          </Link>
+        </div>
+      </section>
+
+      <Featured products={products} preview={preview} />
+      <Benefits preview={preview} />
+
+      <section id="our-story" className="velora-story" aria-labelledby="story-title">
+        <div className="velora-photo">
+          <Image src="/velora/home/packaging.webp" alt="VELORA gift box with a ribbon, jewelry pouch and note" fill sizes="(max-width: 767px) 100vw, 52vw" />
+        </div>
+        <div className="v-story-copy">
+          <p className="velora-eyebrow">Our Story</p>
+          <h2 id="story-title">More Than Jewelry</h2>
+          <p>VELORA was born from a simple belief — that everyday moments deserve a touch of elegance. We create timeless, thoughtfully designed jewelry for modern women to express their style, confidence, and individuality.</p>
+          <Link href="/guide/story" className="velora-button">Discover Our Story <Icon name="arrow" /></Link>
+        </div>
+      </section>
+      <Community />
+    </div>
   )
 }

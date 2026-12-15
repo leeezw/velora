@@ -5,12 +5,14 @@ import { getCollectionByHandle } from "@lib/data/collections"
 import CollectionTemplate from "@modules/collections/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { parseOptionValueIds } from "@lib/util/product-option-filters"
+import { getListingMetadata } from "@lib/util/site"
 
 type Props = {
   params: Promise<{ handle: string; countryCode: string }>
   searchParams: Promise<
     Record<string, string | string[] | undefined> & {
       page?: string
+      q?: string
       sortBy?: SortOptions
       optionValueIds?: string | string[]
     }
@@ -18,19 +20,16 @@ type Props = {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params = await props.params
+  const [params, search] = await Promise.all([props.params, props.searchParams])
   const collection = await getCollectionByHandle(params.handle)
 
-  if (!collection) {
-    notFound()
+  if (!collection) notFound()
+
+  return {
+    title: `${collection.title} | VELORA`,
+    description: `Shop ${collection.title} from VELORA, with refined jewelry for every day.`,
+    ...await getListingMetadata(params.countryCode, `/collections/${collection.handle}`, search),
   }
-
-  const metadata = {
-    title: `${collection.title} | Medusa Store`,
-    description: `${collection.title} collection`,
-  } as Metadata
-
-  return metadata
 }
 
 export default async function CollectionPage(props: Props) {
@@ -54,6 +53,7 @@ export default async function CollectionPage(props: Props) {
       sortBy={sortBy}
       countryCode={params.countryCode}
       optionValueIds={optionValueIds}
+      query={typeof searchParams.q === "string" ? searchParams.q.trim().slice(0, 200) : undefined}
     />
   )
 }

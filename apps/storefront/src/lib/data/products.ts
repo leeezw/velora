@@ -16,11 +16,13 @@ type ProductListQueryParams = (HttpTypes.FindParams &
 
 export const listProducts = async ({
   pageParam = 1,
+  live = false,
   queryParams,
   countryCode,
   regionId,
 }: {
   pageParam?: number
+  live?: boolean
   queryParams?: ProductListQueryParams
   countryCode?: string
   regionId?: string
@@ -74,8 +76,7 @@ export const listProducts = async ({
           ...queryParams,
         },
         headers,
-        next,
-        cache: "force-cache",
+        ...(live ? { cache: "no-store" } : { cache: "force-cache", next: { ...next, revalidate: 60 } }),
       }
     )
     .then(({ products, count }) => {
@@ -148,4 +149,28 @@ export const listProductsWithSort = async ({
     nextPage,
     queryParams,
   }
+}
+
+export const listCatalogOptions = async (
+  countryCode: string,
+  scope: Pick<ProductListQueryParams, "collection_id" | "category_id">
+) => {
+  const options = new Map<string, HttpTypes.StoreProductOption>()
+  let pageParam: number | null = 1
+
+  while (pageParam) {
+    const { response, nextPage } = await listProducts({
+      countryCode,
+      pageParam,
+      queryParams: { ...scope, fields: "id,*options.values", limit: 100 },
+    })
+
+    for (const product of response.products) {
+      for (const option of product.options ?? []) options.set(option.id, option)
+    }
+
+    pageParam = nextPage
+  }
+
+  return [...options.values()].filter((option) => option.values?.length)
 }

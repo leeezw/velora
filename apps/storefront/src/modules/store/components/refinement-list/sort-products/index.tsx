@@ -1,6 +1,6 @@
 "use client"
 
-import FilterRadioGroup from "@modules/common/components/filter-radio-group"
+import SortMenu from "@modules/store/components/sort-menu"
 
 export type SortOptions = "price_asc" | "price_desc" | "created_at"
 
@@ -17,11 +17,11 @@ const sortOptions = [
   },
   {
     value: "price_asc",
-    label: "Price: Low -> High",
+    label: "Price: Low to High",
   },
   {
     value: "price_desc",
-    label: "Price: High -> Low",
+    label: "Price: High to Low",
   },
 ]
 
@@ -30,16 +30,11 @@ const SortProducts = ({
   sortBy,
   setQueryParams,
 }: SortProductsProps) => {
-  const handleChange = (value: string) => {
-    setQueryParams("sortBy", value as SortOptions)
-  }
-
   return (
-    <FilterRadioGroup
-      title="Sort by"
+    <SortMenu
       items={sortOptions}
       value={sortBy}
-      handleChange={handleChange}
+      onChange={(value) => setQueryParams("sortBy", value)}
       data-testid={dataTestId}
     />
   )

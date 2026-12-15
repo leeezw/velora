@@ -1,8 +1,13 @@
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import "styles/globals.css"
+import "styles/velora.css"
+import "styles/velora-home.css"
+
 
 export const metadata: Metadata = {
+  icons: { icon: "/favicon.ico" },
+  robots: process.env.VELORA_STOREFRONT_PUBLIC === "true" ? undefined : { index: false, follow: false },
   metadataBase: new URL(getBaseURL()),
 }
 

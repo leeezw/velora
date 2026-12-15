@@ -2,16 +2,10 @@ import { sdk } from "@lib/config"
 import { listRegions } from "@lib/data/regions"
 import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
 import type { MetadataRoute } from "next"
+import { getRegionPolicies } from "@lib/util/store-policies"
 
-const STATIC_PATHS = [
-  "",
-  "/store",
-  "/shipping",
-  "/returns",
-  "/terms",
-  "/privacy",
-  "/contact",
-]
+const STATIC_PATHS = ["", "/store"]
+const POLICY_PATHS = ["/shipping", "/returns"]
 const PAGE_SIZE = 200
 
 type Page<T> = { items: T[]; count: number }
@@ -62,8 +56,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return listCountryCodes(regions).flatMap((countryCode) => {
     const base = `${origin}/${countryCode}`
+    const region = regions.find((entry) => entry.countries?.some(({ iso_2 }) => iso_2?.toLowerCase() === countryCode))
+    const staticPaths = getRegionPolicies(region) ? [...STATIC_PATHS, ...POLICY_PATHS] : STATIC_PATHS
+
     return [
-      ...STATIC_PATHS.map((path) => ({ url: `${base}${path}` })),
+      ...staticPaths.map((path) => ({ url: `${base}${path}` })),
       ...toEntries(base, "products", products),
       ...toEntries(base, "categories", categories),
       ...toEntries(base, "collections", collections),

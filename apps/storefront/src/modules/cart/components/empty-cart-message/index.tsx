@@ -1,25 +1,10 @@
-import { Heading, Text } from "@modules/common/components/ui"
+import Link from "@modules/common/components/localized-client-link"
 
-import InteractiveLink from "@modules/common/components/interactive-link"
-
-const EmptyCartMessage = () => {
+export default function EmptyCartMessage() {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-      >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/store">Explore products</InteractiveLink>
-      </div>
-    </div>
+    <section className="velora-empty-bag" data-testid="empty-cart-message">
+      <h2>Your bag is empty.</h2>
+      <Link href="/store" className="velora-purchase-cta">Explore jewelry <span aria-hidden="true">→</span></Link>
+    </section>
   )
 }
-
-export default EmptyCartMessage

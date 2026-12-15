@@ -13,6 +13,7 @@ type PaginatedProductsParams = {
   category_id?: string[]
   id?: string[]
   order?: string
+  q?: string
 }
 
 export default async function PaginatedProducts({
@@ -23,6 +24,7 @@ export default async function PaginatedProducts({
   productsIds,
   countryCode,
   optionValueIds,
+  query,
 }: {
   sortBy?: SortOptions
   page: number
@@ -31,9 +33,11 @@ export default async function PaginatedProducts({
   productsIds?: string[]
   countryCode: string
   optionValueIds?: OptionValueIds
+  query?: string
 }) {
   const queryParams: PaginatedProductsParams = {
-    limit: 12,
+    limit: PRODUCT_LIMIT,
+    ...(query ? { q: query } : {}),
   }
 
   if (collectionId) {
@@ -72,8 +76,8 @@ export default async function PaginatedProducts({
 
   return (
     <>
-      <ul
-        className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+      {products.length ? <ul
+        className="velora-catalog-grid"
         data-testid="products-list"
       >
         {products.map((p) => {
@@ -83,7 +87,7 @@ export default async function PaginatedProducts({
             </li>
           )
         })}
-      </ul>
+      </ul> : <p className="velora-catalog-empty">No products matched your search.</p>}
       {totalPages > 1 && (
         <Pagination
           data-testid="product-pagination"

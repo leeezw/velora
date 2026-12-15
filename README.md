@@ -1,3 +1,9 @@
+# VELORA
+
+[本地启动、开发数据与上线联调](VELORA.md)
+
+以下为 Medusa DTC Starter 上游文档。
+
 <p align="center">
   <a href="https://www.medusajs.com">
   <picture>

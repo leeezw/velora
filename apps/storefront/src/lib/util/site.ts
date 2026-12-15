@@ -1,10 +1,11 @@
 import "server-only"
 import { headers } from "next/headers"
+import type { Metadata } from "next"
 
 export const STORE_NAME = "VELORA"
 
 export const DEFAULT_COUNTRY_CODE = (
-  process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
+  process.env.NEXT_PUBLIC_DEFAULT_REGION || "us"
 ).toLowerCase()
 
 const configuredUrl = () => process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "")
@@ -47,4 +48,25 @@ export const getDefaultCountryCode = (
 ) => {
   const codes = listCountryCodes(regions)
   return codes.includes(DEFAULT_COUNTRY_CODE) ? DEFAULT_COUNTRY_CODE : codes[0]
+}
+
+
+export async function getListingMetadata(
+  countryCode: string,
+  path: string,
+  search: Record<string, string | string[] | undefined>
+): Promise<Pick<Metadata, "alternates" | "robots">> {
+  const origin = await getSiteOrigin()
+  const page = typeof search.page === "string" ? Number(search.page) : 1
+  const url = new URL(`/${countryCode}${path}`, origin)
+  const filtered = Boolean(search.q || search.optionValueIds)
+
+  if (!filtered && Number.isSafeInteger(page) && page > 1) {
+    url.searchParams.set("page", String(page))
+  }
+
+  return {
+    alternates: { canonical: url.href },
+    ...(filtered ? { robots: { index: false, follow: process.env.VELORA_STOREFRONT_PUBLIC === "true" } } : {}),
+  }
 }

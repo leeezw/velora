@@ -9,8 +9,8 @@ export type StorePolicies = {
 }
 
 const toNumber = (value: unknown) => {
-  const number =
-    typeof value === "string" && value.trim() === "" ? NaN : Number(value)
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null
+  const number = Number(value)
   return Number.isFinite(number) && number >= 0 ? number : null
 }
 
@@ -23,6 +23,7 @@ export const getRegionPolicies = (
   region: Pick<HttpTypes.StoreRegion, "metadata"> | null | undefined
 ): StorePolicies | null => {
   const metadata = region?.metadata ?? {}
+  if (metadata.velora_policies_published !== true && metadata.velora_policies_published !== "true") return null
   const values = {
     returnWindowDays: toNumber(metadata.return_window_days),
     shippingRate: toNumber(metadata.shipping_rate),
@@ -31,7 +32,8 @@ export const getRegionPolicies = (
     transitMin: toNumber(metadata.transit_days_min),
     transitMax: toNumber(metadata.transit_days_max),
   }
-  if (Object.values(values).some((value) => value === null)) {
+  if (Object.values(values).some((value) => value === null) ||
+      values.handlingMin! > values.handlingMax! || values.transitMin! > values.transitMax!) {
     return null
   }
 

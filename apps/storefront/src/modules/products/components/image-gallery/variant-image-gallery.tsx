@@ -18,14 +18,10 @@ const getImagesForVariant = (
     return product.images
   }
 
-  const imageIdsMap = new Map(variant.images!.map((i) => [i.id, true]))
-  return product.images?.filter((i) => imageIdsMap.has(i.id)) ?? null
+  return variant.images
 }
 
-/**
- * Shows the images of the variant selected with `?v_id=`. Product pages are
- * statically rendered, so the filter is only applied after hydration.
- */
+/** Shows images of the variant selected with `?v_id=`. */
 const VariantImageGallery = ({
   product,
 }: {
@@ -42,7 +38,11 @@ const VariantImageGallery = ({
     [product, variantId]
   )
 
-  return <ImageGallery images={images} />
+  const gallery = images.length || !product.thumbnail
+    ? images
+    : [{ id: product.id, url: product.thumbnail }]
+
+  return <ImageGallery images={gallery} title={product.title} />
 }
 
 export default VariantImageGallery

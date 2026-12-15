@@ -47,3 +47,10 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
     )
     .then(({ product_categories }) => product_categories[0])
 }
+
+export const listCatalogCategories = async () => {
+  const categories = await listCategories({ fields: "name,handle,parent_category_id" })
+  return categories
+    .filter((category) => !category.parent_category_id)
+    .map(({ name, handle }) => ({ name, handle }))
+}

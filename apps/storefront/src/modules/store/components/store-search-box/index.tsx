@@ -40,7 +40,7 @@ const StoreSearchBox = () => {
   }
 
   return (
-    <div className="mb-6 flex items-center gap-x-3 border-b border-ui-border-base">
+    <div className="velora-catalog-search">
       <MagnifyingGlass className="shrink-0 text-ui-fg-muted" />
       <input
         type="search"
