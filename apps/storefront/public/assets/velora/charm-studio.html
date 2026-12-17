@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Charm Studio | VELORA</title>
+<style>
+:root{color-scheme:light;--ink:#302821;--muted:#6d5f54;--paper:#fcfaf6;--line:#e4dad0;--deep:#482f22;--soft:#f3ece2;--gold:#9a6d45}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.47}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #9c6638;outline-offset:3px}
+[hidden]{display:none!important}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:680;color:#75583f}.muted{color:var(--muted)}
+header{height:68px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 max(20px,5vw);background:#fcfaf6}
+.wordmark{justify-self:center;font:25px Georgia,serif;letter-spacing:.24em;text-decoration:none;padding-left:.24em}.back{font-size:12px;text-decoration:none}.bag-link{justify-self:end;border:0;background:none;padding:10px 0}.counter{display:inline-block;background:var(--soft);border-radius:50%;padding:2px 7px;margin-left:4px}
+main{max-width:1380px;margin:auto;padding:32px clamp(18px,4vw,60px) 72px}.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,5vw,76px);align-items:start}
+.visual{position:sticky;top:18px}.stage{position:relative;isolation:isolate;border-radius:4px;overflow:hidden;min-height:370px;height:clamp(370px,45vw,600px);background:radial-gradient(ellipse at 45% 32%,#fffaf0 0,#eee2d0 54%,#d8c0a6 100%);box-shadow:inset 0 0 55px #5a3a221a}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background:repeating-linear-gradient(94deg,transparent 0 2px,#7e655422 3px 4px,transparent 5px 9px)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage-art{width:100%;height:100%;display:block;overflow:visible}.stage-top,.stage-bottom{position:absolute;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:8px}.stage-top{top:19px}.stage-bottom{bottom:15px;pointer-events:none}.stage-bottom span,.stage-top span{background:#fffdf3da;padding:5px 9px;border-radius:2px;font-size:10px;letter-spacing:.06em;color:#574333}
+.view-switch{display:flex;gap:6px;margin-top:10px;align-items:center}.view-switch button,.chip{border:1px solid var(--line);background:transparent;padding:8px 12px;border-radius:50px;font-size:12px;min-height:38px}.view-switch button[aria-pressed=true],.chip[aria-pressed=true]{border-color:#6c513b;background:#f2e9de;font-weight:650}
+.gallery-note{margin-left:auto;text-align:right;font-size:11px;color:var(--muted)}
+h2{scroll-margin-top:270px}h1,h2,h3{margin:0;font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(44px,5.8vw,88px);letter-spacing:-.055em;line-height:.97;margin:8px 0 10px}.intro{color:var(--muted);margin:0 0 12px;font-size:14px}.price-intro{font-size:12px;margin:0 0 20px}
+.step{border-top:1px solid var(--line);padding:15px 0}.step-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}.step-head h2{font-size:22px;letter-spacing:-.02em}.step-head small{color:var(--muted)}.index{color:#936a46;font:11px system-ui;letter-spacing:.12em;margin-right:8px}.chain-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tile,.charm{background:#fffdf8;text-align:left;border:1px solid var(--line);border-radius:4px;min-width:0}.tile{min-height:66px;padding:7px 8px}.tile[aria-pressed=true]{border-color:#6d503a;box-shadow:inset 0 0 0 1px #6d503a}.tile strong,.charm strong{display:block;font-size:12px}.tile small,.charm small{font-size:11px;color:var(--muted)}
+.finishes,.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.chip{display:flex;align-items:center;gap:7px}.dot{width:12px;height:12px;border-radius:50%;border:1px solid #0002}.gold{background:linear-gradient(135deg,#f9eabc,#ad7844)}.silver{background:linear-gradient(135deg,#f4f5f5,#82909a)}
+.charm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.charm{padding:5px 8px 8px}.charm:hover,.tile:hover{border-color:#946d4c}.charm svg{display:block;width:100%;height:59px;background:radial-gradient(ellipse,#fcf6eb,#eee1d0);margin-bottom:6px;border-radius:2px}.charm .t{display:flex;justify-content:space-between;gap:4px;align-items:baseline}.plus{font-size:16px}
+.preset{border:0;background:none;padding:3px 0;color:#795335;text-decoration:underline;text-underline-offset:3px;font-size:11px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.slot{min-height:70px;border:1px dashed #c7ad98;border-radius:4px;padding:6px 7px;background:#f9f3ea;overflow-wrap:anywhere}.slot.filled{border:1px solid #d9c5b3;background:#fffdf9}.slot strong{display:block;font-size:12px}.slot small{color:var(--muted);font-size:10px}.slot button{min-width:34px;min-height:33px;padding:2px;border:none;background:transparent;font-size:15px}.slot button:hover{background:var(--soft)}
+.checkout{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:12px 0 6px;background:var(--paper)}.total{font:29px Georgia,serif;line-height:1}.checkout small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.primary{min-height:46px;padding:9px 20px;background:var(--deep);border:1px solid var(--deep);border-radius:3px;color:#fff9ef;font-weight:620}.primary:hover:not(:disabled){background:#654434}
+.note{font-size:11px;color:var(--muted);margin:4px 0 0}
+dialog{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:min(450px,calc(100% - 28px));width:100%;padding:24px;box-shadow:0 15px 70px #29180b44}dialog::backdrop{background:#38261e79}dialog h2{font-size:30px}.dialog-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.close{background:none;border:0;font-size:24px;line-height:1;padding:5px}.field{display:block;margin:14px 0}.field select,.field input{width:100%;display:block;min-height:44px;border:1px solid #ba9e85;border-radius:4px;background:#fffdf9;padding:8px;margin-top:5px}.alert{color:#993a27;font-size:12px}.bag-entry{border-block-start:1px solid var(--line);padding:12px 0}.bag-entry button{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:8px 8px 8px 0}.flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 15px;background:var(--deep);color:white;border-radius:3px;z-index:3;text-align:center}
+@media(max-width:760px){header{position:sticky;top:0;z-index:4;height:52px;padding:0 14px}.wordmark{font-size:22px}.back,.bag-link{font-size:11px}main{padding:12px 14px 82px}.grid{display:flex;flex-direction:column;gap:14px}.visual,.controls{width:100%}.visual{position:sticky;top:52px;z-index:3;background:var(--paper);padding-bottom:5px}.stage{height:clamp(156px,45vw,245px);min-height:0}.stage-top,.stage-bottom{left:10px;right:10px}.stage-bottom{bottom:8px}.stage-top{top:8px}.view-switch{margin-top:5px}.view-switch button{min-height:34px;padding:5px 9px}.gallery-note{font-size:10px}.intro{margin-bottom:5px}.price-intro{margin-bottom:10px}h1{margin-top:3px;font-size:48px}.step{padding:12px 0}.checkout{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:9px 14px max(9px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px #4a302111}.checkout>.primary{width:58%}.flash{bottom:74px}.charm svg{height:50px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><a class="back" href="/us">‹ Shop VELORA</a><a class="wordmark" href="/us" aria-label="VELORA storefront">VELORA</a><button class="bag-link" id="bag-open">Preview bag <span class="counter" id="count">0</span></button></header>
+<main>
+<div class="grid">
+<section class="visual" aria-label="Your necklace preview">
+  <div class="stage">
+    <svg class="stage-art" id="art" viewBox="0 0 550 470" role="img" aria-label="Your design"></svg>
+    <img id="reference" src="/velora/home/necklaces.webp" alt="VELORA necklace styling inspiration; not a rendering of your design" hidden>
+    <div class="stage-top"><span id="view-label">LIVE DESIGN</span></div>
+    <div class="stage-bottom"><span id="finish-label">Gold tone</span><span>DESIGN PREVIEW</span></div>
+  </div>
+  <div class="view-switch"><button type="button" id="live" aria-pressed="true">Your design</button><button type="button" id="inspire" aria-pressed="false">Styling photo</button><span class="gallery-note" id="gallery-note">Illustration, not to scale</span></div>
+</section>
+<div class="controls">
+  <div class="eyebrow">The VELORA atelier</div>
+  <h1>Charm Studio</h1>
+  <p class="intro">Start with a chain. Make it a little more you.</p>
+  <p class="price-intro muted">Sample chains from $39 · charms from $9</p>
+  <section class="step" aria-labelledby="base-heading">
+    <div class="step-head"><h2 id="base-heading"><span class="index">01</span>Choose a base</h2></div>
+    <div class="chain-grid" id="bases"></div>
+    <div class="finishes" role="group" aria-label="Finish">
+      <button class="chip" type="button" data-finish="gold" aria-pressed="true"><i class="dot gold"></i>Gold tone</button>
+      <button class="chip" type="button" data-finish="silver" aria-pressed="false"><i class="dot silver"></i>Silver tone</button>
+    </div>
+  </section>
+  <section class="step" aria-labelledby="charms-heading">
+    <div class="step-head"><h2 id="charms-heading"><span class="index">02</span>Pick your charms</h2><small id="capacity">0 / 3</small></div>
+    <div class="filters" id="filters" role="group" aria-label="Filter charms"></div>
+    <div class="charm-grid" id="charm-grid"></div>
+    <p class="note" id="full-note" hidden>Design full. <a href="#arrange-heading">Remove a charm</a> to add a different one.</p>
+  </section>
+  <section class="step" aria-labelledby="arrange-heading">
+    <div class="step-head"><h2 id="arrange-heading"><span class="index">03</span>Make it yours</h2><button class="preset" type="button" id="preset">Try an example</button></div>
+    <div class="slots" id="slots" aria-label="Charm order"></div>
+    <p class="note">Use arrows to rearrange. Tap a filled slot to edit personalized details.</p>
+  </section>
+  <div class="checkout"><div><output id="total" class="total" aria-label="Sample total" aria-live="polite"></output><small>Sample total · no payment</small></div><button class="primary" id="save" type="button">Add to preview bag</button></div>
+  <p class="note">Concept catalog. Product specifications, pricing and availability are not final.</p>
+</div>
+</div>
+</main>
+<dialog id="personalize" aria-labelledby="personalize-title">
+<div class="dialog-head"><h2 id="personalize-title">Personalize</h2><button type="button" class="close" id="close-custom" aria-label="Close personalization">×</button></div>
+<svg id="detail-art" viewBox="0 0 180 74" role="img" aria-label="Personalization close-up" style="width:100%;height:74px;background:#f4eadc;margin-top:12px"></svg>
+<form id="custom-form">
+<label class="field" id="variant-label"><span id="variant-name">Letter</span><select id="variant" aria-labelledby="variant-name"></select></label>
+<label class="field" id="engrave-label">Engraving · up to 8 characters<input type="text" id="engrave" maxlength="8" placeholder="e.g. JOE" autocomplete="off"></label>
+<p class="alert" id="error" role="alert" hidden></p>
+<button class="primary" type="submit" id="confirm-custom">Add charm</button>
+</form>
+</dialog>
+<dialog id="bag-dialog" aria-labelledby="bag-title">
+<div class="dialog-head"><h2 id="bag-title">Preview bag</h2><button type="button" class="close" id="bag-close" aria-label="Close preview bag">×</button></div>
+<p class="muted">Designs stay in this browser. No order or payment is created.</p>
+<div id="bag"></div>
+</dialog>
+<p class="flash" id="status" role="status" hidden></p>
+<script>
+"use strict"
+const el = (id) => document.getElementById(id)
+const currency = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})
+const bases = {cable:["Cable chain",39,"Fine round links"],paperclip:["Paperclip chain",45,"Elongated links"],charms:["Charms only",0,"Use your own chain"]}
+const types = {initial:["Initial",9,"Personalize"],birthstone:["Birthstone",12,"Personalize"],heart:["Heart",9,"Symbols"],star:["North Star",9,"Symbols"],pearl:["Pearl Drop",12,"Symbols"],engraving:["Engraved Disc",16,"Personalize"]}
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"]
+const stones = ["#a1334c","#875d9c","#6bb2be","#d1c5bd","#3a805f","#c9abe0","#a94469","#91a45e","#40599d","#d58da4","#ce8f3e","#558a9c"]
+const items = []
+let base = "cable", finish = "gold", filter = "All charms", draft = null, photo = false, timeout = 0
+const key = "velora-charm-studio-preview-v1"
+let bag = []
+try { const read = JSON.parse(localStorage.getItem(key) || "[]"); if(Array.isArray(read)) bag = read.filter((row)=>row && typeof row.summary==="string" && Number.isFinite(row.amount)) } catch {}
+function node(tag,text,cls) { const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n }
+function svg(tag,attrs,text) { const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n }
+function button(label,handler,cls) { const b=node("button",label,cls);b.type="button";b.onclick=handler;return b }
+function describe(item) {return types[item.kind][0]+(item.detail?" · "+item.detail:"")}
+function total() {return bases[base][1]+items.reduce((sum,i)=>sum+types[i.kind][1],0)}
+function metal() {return finish==="gold"?["#71451e","#c78a46","#fff1bb","#a3622e"]:["#51575d","#9aa7ad","#f8fbff","#77828a"]}
+function gradients(target,key) {
+  const m=metal()
+  const defs=svg("defs",{})
+  const gradient=svg("linearGradient",{id:key,x1:"0",y1:"0",x2:"1",y2:"1",gradientUnits:"objectBoundingBox"})
+  ;[[0,m[0]],[.22,m[1]],[.43,m[2]],[.61,m[1]],[.86,m[0]],[1,m[2]]].forEach(([offset,color])=>gradient.append(svg("stop",{offset,"stop-color":color})))
+  const pearl=svg("radialGradient",{id:key+"p",cx:".29",cy:".22",r:".82"})
+  ;[[0,"#fffdf7"],[.35,"#f7ecd7"],[.75,"#d0b8a3"],[1,"#8b786b"]].forEach(([offset,color])=>pearl.append(svg("stop",{offset,"stop-color":color})))
+  defs.append(gradient,pearl);target.append(defs)
+}
+function pendant(item,key,x,y,scale=1) {
+  const u="url(#"+key+")", m=metal(), g=svg("g",{transform:"translate("+x+" "+y+") scale("+scale+")"})
+  g.append(svg("ellipse",{cx:2,cy:14,rx:6,ry:10,fill:"none",stroke:"#5b382c35","stroke-width":5}))
+  g.append(svg("ellipse",{cy:10,rx:5,ry:9,fill:"none",stroke:u,"stroke-width":3.5}))
+  const shapes={heart:"M0 52C-35 32-17 14 0 27C17 14 35 32 0 52Z",star:"M0 16 5 31 18 35 5 39 0 56 -5 39 -18 35 -5 31Z",pearl:"M0 17C10 18 16 29 15 38C13 52-12 55-15 41C-18 32-9 18 0 17Z"}
+  if(shapes[item.kind]){
+    g.append(svg("path",{d:shapes[item.kind],transform:"translate(2 3)",fill:"#4b302435"}))
+    g.append(svg("path",{d:shapes[item.kind],fill:item.kind==="pearl"?"url(#"+key+"p)":u,stroke:m[1],"stroke-width":".65"}))
+  }else{
+    const r=item.kind==="engraving"?23:17
+    g.append(svg("circle",{cx:2,cy:37,r,fill:"#573a2b3d"}),svg("circle",{cy:34,r,fill:u,stroke:m[0],"stroke-width":".7"}))
+    if(item.kind==="birthstone"){
+      const c=stones[months.indexOf(item.detail)]||stones[2]
+      g.append(svg("path",{d:"M-11 26 -5 22 5 22 11 26 11 41 5 46 -5 46 -11 41Z",fill:c,stroke:"#fff7e3","stroke-width":"1"}))
+      g.append(svg("path",{d:"M-11 26 -6 30 6 30 11 26M-11 41 -6 38 6 38 11 41M-6 30V38M6 30V38",fill:"none",stroke:"#ffffff90","stroke-width":".9"}))
+    }else{
+      g.append(svg("circle",{cy:34,r:r-2,fill:"none",stroke:"#fff1b390","stroke-width":".8"}))
+      g.append(svg("text",{x:0,y:item.kind==="initial"?40:37,"text-anchor":"middle",fill:m[0],"font-family":"Georgia, serif","font-size":item.kind==="initial"?19:9,"letter-spacing":item.kind==="initial"?0:".35"},item.detail||(item.kind==="initial"?"A":"LOVE")))
+    }
+  }
+  return g
+}
+function chainPoint(t) {return [62+426*t,18+110*t+984*t*(1-t)-110*t*t]}
+function chain(target) {
+  const m=metal(), u="url(#stage-metal)"
+  for(let i=0, count=base==="paperclip"?39:66;i<count;i++){
+    const t=i/(count-1),[x,y]=chainPoint(t), next=chainPoint(t+.002), angle=Math.atan2(next[1]-y,next[0]-x)*180/Math.PI
+    const rx=base==="paperclip"?9.5:5.2, ry=i%2?2.2:3.5
+    target.append(svg("ellipse",{cx:x+2,cy:y+3,rx,ry,fill:"none",stroke:"#5c3c273d","stroke-width":3,transform:"rotate("+angle+" "+(x+2)+" "+(y+3)+")"}))
+    target.append(svg("ellipse",{cx:x,cy:y,rx,ry,fill:"none",stroke:u,"stroke-width":base==="paperclip"?2.8:2.1,transform:"rotate("+angle+" "+x+" "+y+")"}))
+    if(i%2===0)target.append(svg("circle",{cx:x,cy:y-2,r:.75,fill:m[2]}))
+  }
+}
+function draw() {
+  const art=el("art");art.replaceChildren();gradients(art,"stage-metal")
+  if(draft){const detail=el("detail-art");detail.replaceChildren();gradients(detail,"detail-metal");detail.append(pendant({kind:draft.kind,detail:fieldValue()},"detail-metal",90,6,1.1));detail.setAttribute("aria-label","Personalization close-up: "+fieldValue())}
+  if(base!=="charms") chain(art)
+  let display=items.slice()
+  if(draft){ if(draft.index===null) display.push({kind:draft.kind,detail:fieldValue()});else display[draft.index]={kind:draft.kind,detail:fieldValue()} }
+  display.forEach((item,i)=>{
+    const x=275+(i-(display.length-1)/2)*66
+    const y=base==="charms"?184:chainPoint((x-62)/426)[1]-5
+    art.append(pendant(item,"stage-metal",x,y,1.36))
+  })
+  if(!display.length && base==="charms"){
+    art.append(svg("text",{x:275,y:230,"text-anchor":"middle",fill:"#75583f","font-family":"Georgia, serif","font-size":24},"Choose a charm to begin"))
+  }
+  art.setAttribute("aria-label",[bases[base][0],finish+" tone",...display.map(describe)].join(", "))
+  el("finish-label").textContent=finish==="gold"?"Gold tone":"Silver tone"
+  el("finish-label").hidden=photo
+  el("art").style.visibility=photo?"hidden":"visible"
+  el("reference").hidden=!photo
+  el("live").setAttribute("aria-pressed",String(!photo));el("inspire").setAttribute("aria-pressed",String(photo))
+  el("view-label").textContent=photo?"STYLING REFERENCE":"LIVE DESIGN"
+  el("gallery-note").textContent=photo?"Inspiration only":"Illustration, not to scale"
+}
+function render() {
+  draw()
+  for(const b of el("bases").children)b.setAttribute("aria-pressed",String(b.dataset.base===base))
+  for(const b of document.querySelectorAll("[data-finish]"))b.setAttribute("aria-pressed",String(b.dataset.finish===finish))
+  for(const b of el("filters").children)b.setAttribute("aria-pressed",String(b.dataset.filter===filter))
+  for(const b of el("charm-grid").children){
+    const kind=b.dataset.kind, t=types[kind]
+    b.hidden=filter!=="All charms"&&t[2]!==filter
+    b.disabled=items.length===3
+    const picture=b.querySelector("svg");picture.replaceChildren();gradients(picture,"mini-"+kind)
+    picture.append(pendant({kind,detail:kind==="birthstone"?"March":""},"mini-"+kind,56,3,1))
+  }
+  const slots=Array.from({length:3},(_,i)=>{
+    const item=items[i], slot=node("div",undefined,"slot"+(item?" filled":""))
+    slot.append(node("small","POSITION "+(i+1)))
+    if(!item){slot.append(node("strong","Empty"));return slot}
+    const personalized=types[item.kind][2]==="Personalize"
+    const title=node("strong",describe(item))
+    if(personalized){
+      const edit=button(describe(item),()=>openCustom(item.kind,i))
+      edit.style.cssText="font-size:12px;display:block;line-height:1.25;text-decoration:underline;text-align:left;min-height:24px"
+      title.replaceChildren(edit)
+    }
+    slot.append(title)
+    ;[["‹","Move charm "+(i+1)+" earlier",i===0,()=>move(i,-1)],["›","Move charm "+(i+1)+" later",i===items.length-1,()=>move(i,1)],["×","Remove charm "+(i+1),false,()=>{items.splice(i,1);render();el("charm-grid").querySelector("button:not([hidden])")?.focus()}]].forEach(([s,label,disabled,fn])=>{
+      const b=button(s,fn);b.setAttribute("aria-label",label);b.disabled=disabled;slot.append(b)
+    })
+    return slot
+  })
+  el("slots").replaceChildren(...slots)
+  el("capacity").textContent=items.length+" / 3 selected"
+  el("full-note").hidden=items.length!==3
+  el("total").value=currency.format(total())
+  el("save").disabled=!items.length
+  el("count").textContent=String(bag.length)
+}
+function move(index,direction) {
+  const other=index+direction;if(other<0||other>=items.length)return
+  ;[items[index],items[other]]=[items[other],items[index]]
+  render();el("slots").children[other].querySelector("button:not(:disabled)")?.focus()
+}
+function show(message) {
+  clearTimeout(timeout);el("status").textContent=message;el("status").hidden=false
+  timeout=setTimeout(()=>{el("status").hidden=true;el("status").textContent=""},3500)
+}
+function selectCharm(kind) {
+  if(items.length>=3)return
+  photo=false
+  if(types[kind][2]==="Personalize") openCustom(kind)
+  else { items.push({kind,detail:""});render();show(types[kind][0]+" added.");if(items.length===3)el("save").focus() }
+}
+function fieldValue() {
+  return draft?.kind==="engraving"?el("engrave").value.trim():el("variant").value
+}
+function openCustom(kind,index=null) {
+  draft={kind,index};const t=types[kind],existing=index===null?"":items[index].detail
+  const choices=kind==="initial"?[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]:months
+  el("personalize-title").textContent=t[0]
+  el("variant-name").textContent=kind==="initial"?"Choose a letter":"Choose a birth month"
+  el("variant").replaceChildren(...choices.map((value)=>node("option",value)))
+  if(existing&&kind!=="engraving")el("variant").value=existing
+  el("variant-label").hidden=kind==="engraving";el("engrave-label").hidden=kind!=="engraving"
+  el("engrave").value=kind==="engraving"?existing:"";el("error").hidden=true
+  el("confirm-custom").textContent=(index===null?"Add":"Save")+(index===null?" · "+currency.format(t[1]):" changes")
+  photo=false;draw();el("personalize").showModal()
+}
+function safeSave() { try {localStorage.setItem(key,JSON.stringify(bag));return true}catch{return false} }
+function viewBag() {
+  const root=el("bag")
+  root.replaceChildren()
+  if(!bag.length){root.append(node("p","Your preview bag is empty.","muted"));return}
+  bag.forEach((entry,i)=>{
+    const row=node("div",undefined,"bag-entry")
+    row.append(node("strong",currency.format(entry.amount)),node("p",entry.summary))
+    row.append(button("Remove design",()=>{bag.splice(i,1);safeSave();viewBag();render()}))
+    root.append(row)
+  })
+}
+for(const [id,part] of Object.entries(bases)){
+  const b=button(undefined,()=>{base=id;photo=false;render()},"tile");b.dataset.base=id
+  b.append(node("strong",part[0]),node("small",part[1]?currency.format(part[1]):part[2]));el("bases").append(b)
+}
+for(const b of document.querySelectorAll("[data-finish]"))b.onclick=()=>{finish=b.dataset.finish;photo=false;render()}
+for(const label of ["All charms","Personalize","Symbols"]){
+  const b=button(label,()=>{filter=label;render()},"chip");b.dataset.filter=label;el("filters").append(b)
+}
+for(const [kind,t] of Object.entries(types)){
+  const b=button(undefined,()=>selectCharm(kind),"charm");b.dataset.kind=kind
+  const text=node("span",undefined,"t");text.append(node("strong",t[0]),node("span","+","plus"))
+  b.append(svg("svg",{viewBox:"0 0 112 59","aria-hidden":"true"}),text,node("small",currency.format(t[1])));el("charm-grid").append(b)
+}
+el("live").onclick=()=>{photo=false;draw()}
+el("inspire").onclick=()=>{photo=true;draw()}
+el("reference").onerror=()=>{photo=false;draw();show("Styling image unavailable in this copy.")}
+el("preset").onclick=()=>{
+  items.splice(0,items.length,{kind:"initial",detail:"A"},{kind:"birthstone",detail:"March"},{kind:"star",detail:""})
+  base="cable";finish="gold";photo=false;render();show("Example design loaded.")
+}
+el("close-custom").onclick=()=>el("personalize").close()
+el("personalize").addEventListener("close",()=>{draft=null;draw()})
+el("variant").onchange=draw
+el("engrave").oninput=()=>{el("error").hidden=true;draw()}
+el("custom-form").onsubmit=(event)=>{
+  event.preventDefault();if(!draft)return
+  const {kind,index}=draft,detail=fieldValue()
+  if(kind==="engraving"&&!/^[A-Za-z0-9 &.'-]{1,8}$/.test(detail)){
+    el("error").textContent="Use 1–8 letters, numbers, spaces or & . ' -";el("error").hidden=false;return
+  }
+  if(index===null){if(items.length>=3)return;items.push({kind,detail})}else items[index]={kind,detail}
+  draft=null;el("personalize").close();render();if(items.length===3)el("save").focus()
+}
+el("save").onclick=()=>{
+  if(!items.length)return
+  bag.push({base,finish,amount:total(),summary:[bases[base][0],finish+" tone",...items.map(describe)].join(" / "),charms:items.map((i)=>({...i}))})
+  const saved=safeSave();render();viewBag();el("bag-dialog").showModal();if(!saved)show("This browser is not saving your bag across sessions.")
+}
+el("bag-open").onclick=()=>{viewBag();el("bag-dialog").showModal()}
+el("bag-close").onclick=()=>el("bag-dialog").close()
+render()
+</script>
+</body>
+</html>
