@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Charm Studio Preview | VELORA</title>
+<style>
+:root{color-scheme:light;--paper:#fbf8f1;--ink:#2f251f;--muted:#655850;--line:#d9cbbd;--accent:#805637}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{padding:16px clamp(20px,5vw,64px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+header a{color:inherit;text-decoration:none;font:23px Georgia,serif;letter-spacing:.24em}
+main{max-width:1200px;margin:auto;padding:28px clamp(16px,5vw,56px) 48px}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.1}h1{font-size:clamp(42px,7vw,84px)}h2{font-size:28px}
+small,.muted{color:var(--muted)}small{font-size:.85rem}.kicker{letter-spacing:.16em;text-transform:uppercase;font-size:.72rem}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-top:22px}
+.preview,.controls,section.bag{border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,30px)}
+.preview{align-self:start;background:linear-gradient(145deg,#f3e9db,#fffdf8)}
+svg{display:block;width:100%;max-height:350px;margin:12px auto}
+fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+legend{font-weight:650;margin-bottom:6px}label{display:block}
+button,select,input[type=text]{background:#fffdf8;color:var(--ink);border:1px solid #a48e7d;border-radius:9px;min-height:42px;padding:8px 10px;font:inherit;max-width:100%}
+button:not(:disabled),select{cursor:pointer}button:disabled{opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #92532a;outline-offset:3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>label{min-width:0}.order-row{margin-top:7px;justify-content:space-between}
+.primary{background:#37271d;color:white;border-color:#37271d}.total{font-family:Georgia,serif;font-size:32px}
+.panel{padding-top:12px;border-top:1px solid var(--line)}.bag{margin-top:24px}.bag li{margin-block:8px}
+[hidden]{display:none!important}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:14px}svg{max-height:190px}.preview{padding:14px}header{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header><a href="/us" aria-label="VELORA storefront">VELORA</a><span class="kicker">Design preview</span></header>
+<main>
+<div class="kicker">Make it yours</div>
+<h1>Charm Studio</h1>
+<p class="muted">Build a necklace or add a little meaning to a chain you already own.</p>
+<div class="grid">
+<div class="preview">
+<div class="kicker">Live illustration</div>
+<svg id="art" viewBox="0 0 420 300" role="img" aria-label="Your charm design"></svg>
+<p id="caption"></p><small>Illustrative only. Colors, size and finish are not product specifications.</small>
+</div>
+<form class="controls" id="studio">
+<fieldset><legend>1. Choose your starting point</legend>
+<label for="base">Base</label><select id="base"><option value="cable">Cable chain</option><option value="paperclip">Paperclip chain</option><option value="charms">Charms only · use your own chain</option></select>
+<label for="metal">Finish</label><select id="metal"><option value="gold">Gold tone</option><option value="silver">Silver tone</option></select>
+</fieldset>
+<fieldset><legend>2. Add up to three charms</legend>
+<div class="row">
+<label>Charm <select id="kind"><option value="initial">Initial</option><option value="birthstone">Birthstone</option><option value="heart">Heart</option><option value="star">Star</option><option value="pearl">Pearl</option><option value="engraving">Engravable disc</option></select></label>
+<label id="variant-label"><span id="variant-name">Letter</span> <select id="variant" aria-labelledby="variant-name"></select></label>
+</div>
+<label for="engrave" id="engrave-label" hidden>Engraving text (1–8 characters)</label>
+<input type="text" id="engrave" maxlength="8" placeholder="e.g. JOE" hidden autocomplete="off">
+<div class="row" style="margin-top:8px"><button type="button" id="add">Add charm</button><small id="capacity"></small></div>
+<p id="error" role="alert" hidden></p>
+<div id="order" aria-label="Charm order"></div>
+</fieldset>
+<div class="row panel"><output id="total" class="total" aria-label="Illustrative total" aria-live="polite"></output><button class="primary" type="submit" id="save">Add to preview bag</button></div>
+<small>Sample pricing only. This preview does not create a real order or take payment.</small>
+</form>
+</div>
+<section class="bag" aria-labelledby="bag-title">
+<h2 id="bag-title">Preview bag</h2><p class="muted">Saved to this browser only. Each design keeps its own charm order and personalization.</p>
+<ul id="bag"></ul><p id="status" role="status"></p>
+</section>
+</main>
+<script>
+"use strict"
+const el = (id) => document.getElementById(id)
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+const bases = { cable: ["Cable chain", 39], paperclip: ["Paperclip chain", 45], charms: ["Charms only", 0] }
+const types = { initial: ["Initial", 9], birthstone: ["Birthstone", 12], heart: ["Heart", 9], star: ["Star", 9], pearl: ["Pearl", 12], engraving: ["Engravable disc", 16] }
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const colors = ["#963744","#8a63a8","#78b6c8","#ecece9","#3d826c","#d6c9e4","#b13d53","#a5a554","#456fa4","#d991a6","#c98b3d","#568ea4"]
+const items = []
+const key = "velora-charm-studio-preview-v1"
+let bag = []
+try { const stored = JSON.parse(localStorage.getItem(key) || "[]"); if (Array.isArray(stored)) bag = stored.filter((v) => v && typeof v.summary === "string") } catch {}
+function element(tag, text) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; return node }
+function svg(tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag)
+  Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value))
+  if (text !== undefined) node.textContent = text
+  return node
+}
+function error(message = "") { el("error").textContent = message; el("error").hidden = !message }
+function configure() {
+  const kind = el("kind").value
+  const values = kind === "initial" ? [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"] : kind === "birthstone" ? months : []
+  el("variant-label").hidden = !values.length
+  el("variant-name").textContent = kind === "initial" ? "Letter" : "Month"
+  el("variant").replaceChildren(...values.map((value) => element("option", value)))
+  el("engrave-label").hidden = el("engrave").hidden = kind !== "engraving"
+  error()
+}
+function describe(item) { return types[item.kind][0] + (item.detail ? ": " + item.detail : "") }
+function render() {
+  const base = el("base").value
+  const finish = el("metal").value
+  const total = bases[base][1] + items.reduce((sum, item) => sum + types[item.kind][1], 0)
+  const art = el("art")
+  const tone = finish === "gold" ? "#ad7846" : "#70808c"
+  art.replaceChildren()
+  const caption = [bases[base][0], finish === "gold" ? "Gold tone" : "Silver tone", ...items.map(describe)].join(" · ")
+  art.setAttribute("aria-label", caption)
+  el("caption").textContent = caption
+  if (base !== "charms") {
+    art.append(svg("path", { d: "M38 38 Q105 178 210 189 Q315 178 382 38", fill: "none", stroke: tone, "stroke-width": base === "paperclip" ? 7 : 4, "stroke-linecap": "round", "stroke-dasharray": base === "paperclip" ? "12 4" : "2 5" }))
+  }
+  items.forEach((item, index) => {
+    const x = 210 + (index - (items.length - 1) / 2) * 65
+    const y = base === "charms" ? 142 : x === 210 ? 190 : 180
+    const g = svg("g", { transform: "translate(" + x + " " + y + ")" })
+    g.append(svg("circle", { cy: 4, r: 5, fill: "none", stroke: tone, "stroke-width": 2 }))
+    if (item.kind === "heart" || item.kind === "star") {
+      const path = item.kind === "heart" ? "M0 40C-34 22-14 7 0 21C14 7 34 22 0 40Z" : "M0 12 5 23 17 24 8 32 11 44 0 38 -11 44 -8 32 -17 24 -5 23Z"
+      g.append(svg("path", { d: path, fill: tone }))
+    } else {
+      const fill = item.kind === "birthstone" ? colors[months.indexOf(item.detail)] : item.kind === "pearl" ? "#fff9ed" : "#f9ead6"
+      g.append(svg("circle", { cy: 30, r: item.kind === "engraving" ? 25 : 19, fill, stroke: tone, "stroke-width": 2 }))
+      const value = item.kind === "initial" || item.kind === "engraving" ? item.detail : ""
+      if (value) g.append(svg("text", { x: 0, y: 34, "text-anchor": "middle", fill: "#36271d", "font-size": item.kind === "engraving" ? 8 : 20 }, value))
+    }
+    art.append(g)
+  })
+  el("total").value = currency.format(total)
+  el("capacity").textContent = items.length + " of 3 selected"
+  el("add").disabled = items.length >= 3
+  el("save").disabled = !items.length
+  el("order").replaceChildren(...items.map((item, index) => {
+    const row = element("div")
+    row.className = "row order-row"
+    row.append(element("span", (index + 1) + ". " + describe(item)))
+    const group = element("div")
+    group.className = "row"
+    ;[["Earlier", -1], ["Later", 1], ["Remove", 0]].forEach(([label, direction]) => {
+      const b = element("button", label)
+      b.type = "button"
+      b.setAttribute("aria-label", label + " charm " + (index + 1))
+      b.disabled = direction === -1 && !index || direction === 1 && index === items.length - 1
+      b.onclick = () => {
+        if (direction) [items[index], items[index + direction]] = [items[index + direction], items[index]]
+        else items.splice(index, 1)
+        error()
+        render()
+        const destination = direction ? index + direction : Math.min(index, items.length - 1)
+        const next = el("order").children[destination]
+        const nextButton = next && [...next.querySelectorAll("button")].find((node) => node.textContent === label && !node.disabled)
+        ;(nextButton || (next && next.querySelector("button:not(:disabled)")) || el("add")).focus()
+      }
+      group.append(b)
+    })
+    row.append(group)
+    return row
+  }))
+  renderBag()
+  return { base, finish, summary: caption, amount: total }
+}
+function renderBag() {
+  el("bag").replaceChildren(...bag.map((entry, index) => {
+    const li = element("li", entry.summary + " · " + currency.format(entry.amount) + " ")
+    const b = element("button", "Remove design")
+    b.type = "button"
+    b.setAttribute("aria-label", "Remove design " + (index + 1))
+    b.onclick = () => { bag.splice(index, 1); saveBag(); renderBag(); el("status").textContent = "Design removed." }
+    li.append(b)
+    return li
+  }))
+}
+function saveBag() { try { localStorage.setItem(key, JSON.stringify(bag)); return true } catch { return false } }
+el("kind").addEventListener("change", configure)
+for (const id of ["base", "metal"]) el(id).addEventListener("change", render)
+el("add").onclick = () => {
+  if (items.length >= 3) return
+  const kind = el("kind").value
+  let detail = kind === "initial" || kind === "birthstone" ? el("variant").value : ""
+  if (kind === "engraving") {
+    detail = el("engrave").value.trim()
+    if (!/^[A-Za-z0-9 &.'-]{1,8}$/.test(detail)) {
+      error("Enter 1–8 letters, numbers, spaces or the symbols & . ' -")
+      el("engrave").focus()
+      return
+    }
+  }
+  error()
+  items.push({ kind, detail })
+  render()
+  if (items.length === 3) el("save").focus()
+}
+el("studio").addEventListener("submit", (event) => {
+  event.preventDefault()
+  if (!items.length) return
+  bag.push({ ...render(), charms: items.map((item) => ({ ...item })) })
+  const saved = saveBag()
+  renderBag()
+  el("status").textContent = saved ? "Design added to your preview bag." : "Added for this session. Browser storage is unavailable."
+})
+configure()
+render()
+</script>
+</body>
+</html>
